@@ -1,0 +1,54 @@
+{
+  "name": "cyberyozh-posts",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "biome check --error-on-warnings .",
+    "format": "biome check --write .",
+    "types": "next typegen && tsc --noEmit",
+    "unit": "vitest run --coverage",
+    "check": "npm run lint && npm run types && npm run unit",
+    "mutants": "stryker run",
+    "e2e": "playwright test --pass-with-no-tests",
+    "clean-tree": "if git status --porcelain | grep '^.[^ ]'; then echo 'Unstaged or untracked changes: stage them or remove them' >&2; exit 1; fi",
+    "gate:red": "npm run clean-tree && npm run lint && npm run types",
+    "gate:green": "npm run clean-tree && npm run check",
+    "gate:push": "npm run clean-tree && npm run check && npm run secrets && npm run mutants && npm run e2e",
+    "hooks": "printf '#!/bin/sh\\n# A TDD red commit (trailer TDD-Phase: red) skips tests; every other commit runs them.\\nif git interpret-trailers --parse \"$1\" | grep -qix \"TDD-Phase: red\"; then exec npm run gate:red; fi\\nexec npm run gate:green\\n' > .git/hooks/commit-msg && printf '#!/bin/sh\\nexec npm run gate:push\\n' > .git/hooks/pre-push && chmod +x .git/hooks/commit-msg .git/hooks/pre-push",
+    "secrets": "command -v gitleaks >/dev/null || { echo 'gitleaks is required: https://github.com/gitleaks/gitleaks' >&2; exit 1; }; gitleaks git --no-banner ."
+  },
+  "dependencies": {
+    "@base-ui/react": "1.9.0",
+    "class-variance-authority": "0.7.1",
+    "cn": "0.5.2",
+    "lucide-react": "1.94.0",
+    "next": "16.5.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "shadcn": "4.24.1",
+    "tw-animate-css": "1.5.0"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.11",
+    "@playwright/test": "1.66.0",
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@tailwindcss/turbopack": "4.3.3",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "@vitest/coverage-v8": "5.1.2",
+    "tailwindcss": "4.3.3",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "engines": {
+    "node": "24.x"
+  },
+  "allowScripts": {
+    "fsevents": false
+  }
+}
