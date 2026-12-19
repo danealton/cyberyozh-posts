@@ -61,4 +61,15 @@ describe('commentSchema', () => {
       data: values,
     });
   });
+
+  test('[AC-05.3] returns only invalid_email for a malformed email', () => {
+    const { error } = commentSchema.safeParse({
+      name: 'Ann Lee',
+      email: 'x',
+      body: 'Nice post',
+    });
+    expect(error && z.flattenError(error).fieldErrors).toEqual({
+      email: ['invalid_email'],
+    });
+  });
 });
