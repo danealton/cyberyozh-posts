@@ -40,5 +40,166 @@
     "formatter": {
       "quoteStyle": "single"
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "fetch": "Pass the value as an argument: the domain depends only on its arguments.",
+                  "window": "Pass the value as an argument: the domain depends only on its arguments.",
+                  "document": "Pass the value as an argument: the domain depends only on its arguments.",
+                  "process": "Pass the value as an argument: the domain depends only on its arguments.",
+                  "Date": "Pass the value as an argument: the domain depends only on its arguments."
+                }
+              }
+            },
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react/**",
+                      "next",
+                      "next/**",
+                      "next-intl",
+                      "next-intl/**",
+                      "@/**",
+                      "!@/domain/**"
+                    ],
+                    "message": "This layer must not import it. Move the code to a layer that may: docs/specs/03-layer-boundaries.md."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Use the @/ alias instead of a ../ path."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/services/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off",
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react/**",
+                      "next",
+                      "next/**",
+                      "next-intl",
+                      "next-intl/**",
+                      "@/**",
+                      "!@/domain/**",
+                      "!@/services/**"
+                    ],
+                    "message": "This layer must not import it. Move the code to a layer that may: docs/specs/03-layer-boundaries.md."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Use the @/ alias instead of a ../ path."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/actions/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off",
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "react",
+                      "react/**",
+                      "next",
+                      "next/**",
+                      "next-intl",
+                      "next-intl/**",
+                      "@/**",
+                      "!@/domain/**",
+                      "!@/services/**",
+                      "!@/actions/**"
+                    ],
+                    "message": "This layer must not import it. Move the code to a layer that may: docs/specs/03-layer-boundaries.md."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Use the @/ alias instead of a ../ path."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off",
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "@/**",
+                      "!@/domain/**",
+                      "!@/actions/**",
+                      "!@/components/**",
+                      "!@/i18n/**",
+                      "!@/lib/**"
+                    ],
+                    "message": "This layer must not import it. Move the code to a layer that may: docs/specs/03-layer-boundaries.md."
+                  },
+                  {
+                    "group": ["../**"],
+                    "message": "Use the @/ alias instead of a ../ path."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/app/**", "src/i18n/**", "src/lib/**", "src/proxy.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": "off",
+            "noRestrictedImports": "off"
+          }
+        }
+      }
+    }
+  ]
 }

@@ -1,7 +1,12 @@
 {
   "$schema": "./node_modules/@stryker-mutator/core/schema/stryker-schema.json",
   "testRunner": "vitest",
-  "mutate": ["src/{domain,services,actions}/**/*.ts", "!src/**/*.test.ts"],
+  "mutate": [
+    "src/**/*.{ts,tsx}",
+    "!src/**/*.test.ts",
+    "!src/{app,components,i18n,lib}/**",
+    "!src/proxy.ts"
+  ],
   "reporters": ["clear-text", "progress"],
   "thresholds": { "high": 100, "low": 100, "break": 100 }
 }
