@@ -6,4 +6,8 @@ const text = z
   .trim()
   .min(1, 'required');
 
-export const commentSchema = z.object({ name: text, email: text, body: text });
+export const commentSchema = z.object({
+  name: text,
+  email: text.pipe(z.email('invalid_email')),
+  body: text,
+});
