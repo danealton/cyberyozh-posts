@@ -37,4 +37,8 @@ describe('snippet', () => {
   test('[AC-02.5] keeps a first word of one letter before a word over the limit', () => {
     expect(snippet(`a ${'b'.repeat(100)}`)).toBe('a…');
   });
+
+  test('[AC-02.5] replaces a line break with a space', () => {
+    expect(snippet('a\nb')).toBe('a b');
+  });
 });
