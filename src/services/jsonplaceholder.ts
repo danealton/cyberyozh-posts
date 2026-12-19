@@ -1,5 +1,6 @@
 import 'server-only';
 import { z } from 'zod';
+import type { Comment } from '@/domain/comments';
 import type { Post } from '@/domain/posts';
 
 const API = 'https://jsonplaceholder.typicode.com';
@@ -23,4 +24,8 @@ export async function getPost(id: number): Promise<Post | null> {
   const response = await fetch(`${API}/posts/${id}`);
   if (response.status === 404) return null;
   return postSchema.parse(await response.json());
+}
+
+export async function getComments(_postId: number): Promise<Comment[]> {
+  throw new Error('Not implemented');
 }

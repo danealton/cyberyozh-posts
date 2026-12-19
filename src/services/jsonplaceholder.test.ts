@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { Comment } from '@/domain/comments';
 import type { Post } from '@/domain/posts';
-import { getPost, getPosts } from './jsonplaceholder';
+import { getComments, getPost, getPosts } from './jsonplaceholder';
 
 const API = 'https://jsonplaceholder.typicode.com';
 
@@ -88,5 +89,33 @@ describe('getPost', () => {
 
     expect(await getPost(101)).toBeNull();
     expect(api.requests()).toEqual([`GET ${API}/posts/101`]);
+  });
+});
+
+describe('getComments', () => {
+  test('[AC-07.4] returns the comments of a post unchanged', async () => {
+    // The limits and the trimming of the form do not apply to API responses.
+    const comments: Comment[] = [
+      {
+        postId: 1,
+        id: 1,
+        name: 'Name 1',
+        email: 'first@example.com',
+        body: 'a'.repeat(1001),
+      },
+      {
+        postId: 1,
+        id: 2,
+        name: 'Name 2',
+        email: 'second@example.com',
+        body: 'Body 2 ',
+      },
+    ];
+    const api = stubFetch(() =>
+      Response.json(comments.map((comment) => ({ ...comment, userId: 1 }))),
+    );
+
+    expect(await getComments(1)).toEqual(comments);
+    expect(api.requests()).toEqual([`GET ${API}/posts/1/comments`]);
   });
 });

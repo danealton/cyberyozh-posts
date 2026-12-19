@@ -1,5 +1,13 @@
 import { z } from 'zod';
 
+export type Comment = {
+  postId: number;
+  id: number;
+  name: string;
+  email: string;
+  body: string;
+};
+
 const text = z
   .string()
   .overwrite((value) => value.replaceAll('\r\n', '\n'))
