@@ -2,7 +2,10 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   resolve: {
-    alias: { '@/': new URL('./src/', import.meta.url).pathname },
+    alias: {
+      '@/': new URL('./src/', import.meta.url).pathname,
+      'server-only': 'next/dist/compiled/server-only/empty.js',
+    },
   },
   test: {
     include: ['{src,tests}/**/*.test.ts'],
