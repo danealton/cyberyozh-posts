@@ -82,4 +82,11 @@ describe('getPost', () => {
     expect(await getPost(100)).toEqual(post);
     expect(api.requests()).toEqual([`GET ${API}/posts/100`]);
   });
+
+  test('[AC-07.3] returns null for a post that does not exist', async () => {
+    const api = stubFetch(() => Response.json({}, { status: 404 }));
+
+    expect(await getPost(101)).toBeNull();
+    expect(api.requests()).toEqual([`GET ${API}/posts/101`]);
+  });
 });
