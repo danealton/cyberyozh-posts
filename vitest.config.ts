@@ -5,7 +5,7 @@ export default defineConfig({
     alias: { '@/': new URL('./src/', import.meta.url).pathname },
   },
   test: {
-    include: ['{src,test}/**/*.test.ts'],
+    include: ['{src,tests}/**/*.test.ts'],
     passWithNoTests: true,
     coverage: {
       include: ['src/{domain,services,actions}/**/*.ts'],

@@ -2,6 +2,7 @@
   "name": "cyberyozh-posts",
   "version": "0.1.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -12,6 +13,7 @@
     "unit": "vitest run --coverage",
     "check": "npm run lint && npm run types && npm run unit",
     "mutants": "stryker run",
+    "stub": "node tests/stub/server.ts",
     "e2e": "playwright test --pass-with-no-tests",
     "clean-tree": "if git status --porcelain | grep '^.[^ ]'; then echo 'Unstaged or untracked changes: stage them or remove them' >&2; exit 1; fi",
     "gate:red": "npm run clean-tree && npm run lint && npm run types",

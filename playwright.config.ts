@@ -1,6 +1,43 @@
 import { defineConfig } from '@playwright/test';
 
+const appUrl = 'http://127.0.0.1:3100';
+const stubUrl = 'http://127.0.0.1:3101';
+
 export default defineConfig({
   testDir: 'e2e',
   reporter: 'list',
+  fullyParallel: true,
+  use: { baseURL: appUrl },
+  // A common server is ready before the servers of the projects start, and
+  // the build needs the stub.
+  webServer: {
+    name: 'stub',
+    command: 'npm run stub',
+    url: `${stubUrl}/posts/1`,
+    env: { PORT: '3101' },
+  },
+  projects: [
+    {
+      name: 'main',
+      testIgnore: '**/*.errors.spec.ts',
+      webServer: {
+        name: 'app',
+        // Next.js keeps the API responses of the previous build, so without
+        // `rm` a change in the stub would not reach the pages. The server is
+        // not reused either: it keeps the cache of the previous run.
+        command:
+          'rm -rf .next/cache/fetch-cache && npm run build && npm run start -- --hostname 127.0.0.1 --port 3100',
+        url: appUrl,
+        env: { API_BASE_URL: stubUrl },
+        timeout: 180_000,
+      },
+    },
+    {
+      // Tests that make the shared stub fail: after the others, one at a time.
+      name: 'errors',
+      testMatch: '**/*.errors.spec.ts',
+      dependencies: ['main'],
+      workers: 1,
+    },
+  ],
 });
