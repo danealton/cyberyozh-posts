@@ -8,6 +8,10 @@ const POST_ROUTE = new RegExp(
   `^/(${LOCALES.join('|')})/post-([1-9]\\d*)(-comments)?$`,
 );
 
+const LEGACY_POST_ROUTE = new RegExp(
+  `^/(${LOCALES.join('|')})/posts/([1-9]\\d*)(/comments)?$`,
+);
+
 export function postPath(id: number, locale: Locale = DEFAULT_LOCALE): string {
   const prefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`;
   return `${prefix}/post-${id}`;
@@ -31,12 +35,14 @@ export function parsePostRoute(path: string): PostRoute | null {
 }
 
 export function parseLegacyPostRoute(path: string): PostRoute | null {
-  const [, locale, id, comments] = path.match(
-    /\/(\w+)\/posts\/(\d+)(\/comments)?/,
-  ) as RegExpMatchArray;
+  const match = path.match(LEGACY_POST_ROUTE);
+  if (!match) return null;
+  const [, locale, id, comments] = match;
+  const postId = Number(id);
+  if (!Number.isSafeInteger(postId)) return null;
   return {
     locale: locale as Locale,
-    id: Number(id),
+    id: postId,
     view: comments ? 'comments' : 'post',
   };
 }
