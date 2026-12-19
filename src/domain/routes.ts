@@ -7,6 +7,6 @@ export function postPath(id: number, locale: Locale = DEFAULT_LOCALE): string {
   return `${prefix}/post-${id}`;
 }
 
-export function commentsPath(_id: number, _locale?: Locale): string {
-  throw new Error('Not implemented');
+export function commentsPath(id: number, locale?: Locale): string {
+  return `${postPath(id, locale)}-comments`;
 }
