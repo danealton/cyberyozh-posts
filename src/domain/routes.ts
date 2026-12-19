@@ -1,3 +1,3 @@
-export function postPath(_id: number): string {
-  throw new Error('Not implemented');
+export function postPath(id: number): string {
+  return `/post-${id}`;
 }
