@@ -21,5 +21,6 @@ export async function getPosts(offset: number): Promise<PostsPage> {
 
 export async function getPost(id: number): Promise<Post | null> {
   const response = await fetch(`${API}/posts/${id}`);
+  if (response.status === 404) return null;
   return postSchema.parse(await response.json());
 }
