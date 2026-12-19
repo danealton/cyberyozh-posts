@@ -41,4 +41,27 @@ describe('snippet', () => {
   test('[AC-02.5] replaces a line break with a space', () => {
     expect(snippet('a\nb')).toBe('a b');
   });
+
+  test('[AC-02.5] replaces every run of whitespace with one space', () => {
+    expect(snippet('a \n\n b\tc')).toBe('a b c');
+  });
+
+  test('[AC-02.5] keeps one space at each end', () => {
+    expect(snippet('  a  ')).toBe(' a ');
+  });
+
+  test('[AC-02.5] returns an empty text unchanged', () => {
+    expect(snippet('')).toBe('');
+  });
+
+  test('[AC-02.5] does not cut a text that fits the limit after its whitespace is replaced', () => {
+    expect(snippet(`a${' '.repeat(100)}b`)).toBe('a b');
+  });
+
+  test('[AC-02.5] cuts a long text by its length after its whitespace is replaced', () => {
+    const words = Array(19).fill('word');
+    expect(snippet(`${words.join('\r\n')} boundary of the limit`)).toBe(
+      `${words.join(' ')}…`,
+    );
+  });
 });
