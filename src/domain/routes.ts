@@ -13,6 +13,12 @@ export function commentsPath(id: number, locale?: Locale): string {
 }
 
 export function parsePostRoute(path: string): PostRoute | null {
-  const [, locale, id] = path.match(/\/(\w+)\/post-(\d+)/) as RegExpMatchArray;
-  return { locale: locale as Locale, id: Number(id), view: 'post' };
+  const [, locale, id, comments] = path.match(
+    /\/(\w+)\/post-(\d+)(-comments)?/,
+  ) as RegExpMatchArray;
+  return {
+    locale: locale as Locale,
+    id: Number(id),
+    view: comments ? 'comments' : 'post',
+  };
 }
