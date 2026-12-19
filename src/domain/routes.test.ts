@@ -40,4 +40,19 @@ describe('parsePostRoute', () => {
       view: 'comments',
     });
   });
+
+  test.each([
+    '/en/post-0',
+    '/en/post-01',
+    '/en/post-abc',
+    '/en/post-',
+    '/en/post-1-commentsx',
+    '/en/post-1/comments',
+    '/en/de/post-1',
+    '/fr/post-1',
+    '/en/posts/1',
+    '/en/post-99999999999999999999',
+  ])('[AC-01.4] returns null for the malformed path %s', (path) => {
+    expect(parsePostRoute(path)).toBeNull();
+  });
 });
