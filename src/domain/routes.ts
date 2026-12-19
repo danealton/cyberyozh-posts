@@ -1,5 +1,8 @@
 type Locale = 'en' | 'ru';
 
-export function postPath(id: number, _locale?: Locale): string {
-  return `/post-${id}`;
+const DEFAULT_LOCALE: Locale = 'en';
+
+export function postPath(id: number, locale: Locale = DEFAULT_LOCALE): string {
+  const prefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`;
+  return `${prefix}/post-${id}`;
 }
