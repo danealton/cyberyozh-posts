@@ -70,4 +70,16 @@ describe('getPost', () => {
     expect(await getPost(1)).toEqual(post);
     expect(api.requests()).toEqual([`GET ${API}/posts/1`]);
   });
+
+  test('[AC-07.3] preserves line breaks in the body', async () => {
+    const post: Post = {
+      id: 100,
+      title: 'Title 100',
+      body: 'First line\nSecond line',
+    };
+    const api = stubFetch(() => Response.json({ ...post, userId: 10 }));
+
+    expect(await getPost(100)).toEqual(post);
+    expect(api.requests()).toEqual([`GET ${API}/posts/100`]);
+  });
 });

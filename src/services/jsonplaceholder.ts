@@ -19,6 +19,7 @@ export async function getPosts(offset: number): Promise<PostsPage> {
   return { posts, hasMore: offset + posts.length < total };
 }
 
-export async function getPost(_id: number): Promise<Post | null> {
-  throw new Error('Not implemented');
+export async function getPost(id: number): Promise<Post | null> {
+  const response = await fetch(`${API}/posts/${id}`);
+  return postSchema.parse(await response.json());
 }
