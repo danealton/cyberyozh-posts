@@ -53,4 +53,12 @@ describe('commentSchema', () => {
       body: ['required'],
     });
   });
+
+  test('[AC-05.3] accepts a name and a body of one character', () => {
+    const values = { name: 'A', email: 'a@b.co', body: 'x' };
+    expect(commentSchema.safeParse(values)).toEqual({
+      success: true,
+      data: values,
+    });
+  });
 });
