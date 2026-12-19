@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
-export const commentSchema = z
-  .object({ name: z.string(), email: z.string(), body: z.string() })
-  .refine(() => {
-    throw new Error('Not implemented');
-  });
+const text = z
+  .string()
+  .overwrite((value) => value.replaceAll('\r\n', '\n'))
+  .trim();
+
+export const commentSchema = z.object({ name: text, email: text, body: text });

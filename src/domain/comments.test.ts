@@ -27,4 +27,17 @@ describe('commentSchema', () => {
       data: { name: 'Ann Lee', email: 'a@b.co', body: 'a\nb\nc' },
     });
   });
+
+  test('[AC-05.3] replaces a CRLF inside the name with LF', () => {
+    expect(
+      commentSchema.safeParse({
+        name: 'Ann\r\nLee',
+        email: 'a@b.co',
+        body: 'Nice post',
+      }),
+    ).toEqual({
+      success: true,
+      data: { name: 'Ann\nLee', email: 'a@b.co', body: 'Nice post' },
+    });
+  });
 });
