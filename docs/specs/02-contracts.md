@@ -67,7 +67,7 @@ Values are normalized first: `\r\n` becomes `\n`, then the ends are trimmed. Bro
 | `email` | 1–254, valid email | `required`, `invalid_email`, `too_long` |
 | `body`  | 1–1000             | `required`, `too_long`                  |
 
-The inputs have a `maxlength` equal to the upper limit. The server checks the limits regardless.
+The inputs have a `maxlength` equal to the upper limit. The server checks the limits regardless. An email over the limit gives only `too_long`, even if it is malformed.
 
 ---
 

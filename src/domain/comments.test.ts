@@ -72,4 +72,37 @@ describe('commentSchema', () => {
       email: ['invalid_email'],
     });
   });
+
+  test.each([
+    {
+      label: 'a name of 101 characters',
+      field: 'name',
+      value: 'a'.repeat(101),
+    },
+    {
+      label: 'a valid email of 255 characters',
+      field: 'email',
+      value: `${'a'.repeat(250)}@b.co`,
+    },
+    {
+      label: 'a malformed email of 255 characters',
+      field: 'email',
+      value: 'x'.repeat(255),
+    },
+    {
+      label: 'a body of 1001 characters',
+      field: 'body',
+      value: 'a'.repeat(1001),
+    },
+  ])('[AC-05.3] returns only too_long for $label', ({ field, value }) => {
+    const { error } = commentSchema.safeParse({
+      name: 'Ann Lee',
+      email: 'a@b.co',
+      body: 'Nice post',
+      [field]: value,
+    });
+    expect(error && z.flattenError(error).fieldErrors).toEqual({
+      [field]: ['too_long'],
+    });
+  });
 });
