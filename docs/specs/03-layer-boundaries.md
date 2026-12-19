@@ -47,15 +47,16 @@ A layer may skip the one below it: pages call `services` directly.
 | `components`                     | `domain`, `actions`, `i18n`, `lib`, `components`, UI libraries | `services`: components get data from pages and actions |
 | `app`, `i18n`, `lib`, `proxy.ts` | Everything                                                     | —                                                      |
 
-- The rules cover both aliases (`@/services/…`) and relative paths (`../services/…`).
+- The rules cover both aliases (`@/services/…`) and relative paths (`../services/…`). In layers with restrictions every `../` import is forbidden, even inside the layer: use the alias.
+- A folder or file of `src` that is not listed above follows the rules of `domain`, and only layers without restrictions may import it. To add or rename a layer, change the table and the linter configuration together.
 - `domain` must not use the globals `fetch`, `window`, `document`, `process` and `Date`. Its functions depend only on their arguments.
 
 ---
 
 ## 3. Enforcement
 
-- Biome checks the rules in the fast gate: `noRestrictedImports` and `noRestrictedGlobals` in `overrides` for each layer.
-- A test runs Biome with the project configuration on files that break each rule and expects a diagnostic for every violation **[NFR-02]**.
+- Biome checks the rules in the fast gate: `noRestrictedImports` and `noRestrictedGlobals`. The `domain` rules apply to the whole of `src`, and `overrides` loosen them for each listed layer. A new folder, a renamed layer or a typo in `overrides` therefore gets the strictest rules instead of none.
+- A test runs Biome with the project configuration on files that break each rule and expects a diagnostic for every violation **[NFR-02]**. One of the files is in an unlisted folder: it proves that the rules apply by default.
 - `import 'server-only'` in every file of `services` makes the build fail if the file reaches the browser, even through other modules or a file in `actions` that lacks `'use server'` **[NFR-05]**. The push gate therefore runs a production build. Without the marker the mistake would be silent: Next.js replaces `API_BASE_URL` with an empty string in the browser, and the client would call the public API.
 - A unit test checks that every file of `services` has the marker, because a forgotten one breaks nothing visible **[NFR-05]**.
 
@@ -70,4 +71,4 @@ A layer may skip the one below it: pages call `services` directly.
 | `app`, `components`, `i18n`, `lib`, `proxy.ts` | e2e tests against a production build and the local API stub; manual mutations |
 | API stub                                       | Unit test against the response schemas                                        |
 
-Presentation is excluded from coverage and mutation testing: its behaviour depends on Next.js and the browser, so e2e tests check it.
+Presentation is excluded from coverage and mutation testing: its behaviour depends on Next.js and the browser, so e2e tests check it. Both tools take the whole of `src` and list only these exclusions, so a new folder needs unit tests by default.
