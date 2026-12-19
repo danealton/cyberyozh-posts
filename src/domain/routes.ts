@@ -12,6 +12,7 @@ export function commentsPath(id: number, locale?: Locale): string {
   return `${postPath(id, locale)}-comments`;
 }
 
-export function parsePostRoute(_path: string): PostRoute | null {
-  throw new Error('Not implemented');
+export function parsePostRoute(path: string): PostRoute | null {
+  const [, locale, id] = path.match(/\/(\w+)\/post-(\d+)/) as RegExpMatchArray;
+  return { locale: locale as Locale, id: Number(id), view: 'post' };
 }
