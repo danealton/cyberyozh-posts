@@ -18,3 +18,7 @@ export async function getPosts(offset: number): Promise<PostsPage> {
   const total = Number(response.headers.get('X-Total-Count'));
   return { posts, hasMore: offset + posts.length < total };
 }
+
+export async function getPost(_id: number): Promise<Post | null> {
+  throw new Error('Not implemented');
+}

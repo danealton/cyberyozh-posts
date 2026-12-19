@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { Post } from '@/domain/posts';
-import { getPosts } from './jsonplaceholder';
+import { getPost, getPosts } from './jsonplaceholder';
 
 const API = 'https://jsonplaceholder.typicode.com';
 
@@ -59,5 +59,15 @@ describe('getPosts', () => {
     );
 
     expect(await getPosts(96)).toEqual({ posts, hasMore: true });
+  });
+});
+
+describe('getPost', () => {
+  test('[AC-07.3] requests a post by id', async () => {
+    const post: Post = { id: 1, title: 'Title 1', body: 'Body 1' };
+    const api = stubFetch(() => Response.json({ ...post, userId: 1 }));
+
+    expect(await getPost(1)).toEqual(post);
+    expect(api.requests()).toEqual([`GET ${API}/posts/1`]);
   });
 });
