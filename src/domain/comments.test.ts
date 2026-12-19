@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { commentSchema } from './comments';
 
 describe('commentSchema', () => {
@@ -38,6 +39,18 @@ describe('commentSchema', () => {
     ).toEqual({
       success: true,
       data: { name: 'Ann\nLee', email: 'a@b.co', body: 'Nice post' },
+    });
+  });
+
+  test.each([
+    { name: '', email: '', body: '' },
+    { name: ' ', email: '  ', body: ' \r\n ' },
+  ])('[AC-05.3] returns only required for every field of %j', (values) => {
+    const { error } = commentSchema.safeParse(values);
+    expect(error && z.flattenError(error).fieldErrors).toEqual({
+      name: ['required'],
+      email: ['required'],
+      body: ['required'],
     });
   });
 });
