@@ -1,7 +1,19 @@
+import { z } from 'zod';
 import type { Post } from '@/domain/posts';
 
-export async function getPosts(
-  _offset: number,
-): Promise<{ posts: Post[]; hasMore: boolean }> {
-  throw new Error('Not implemented');
+const API = 'https://jsonplaceholder.typicode.com';
+
+const postSchema = z.object({
+  id: z.number(),
+  title: z.string(),
+  body: z.string(),
+});
+
+type PostsPage = { posts: Post[]; hasMore: boolean };
+
+export async function getPosts(offset: number): Promise<PostsPage> {
+  const response = await fetch(`${API}/posts?_start=${offset}&_limit=12`);
+  const posts = postSchema.array().parse(await response.json());
+  const total = Number(response.headers.get('X-Total-Count'));
+  return { posts, hasMore: posts.length < total };
 }
