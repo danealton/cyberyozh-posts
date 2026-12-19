@@ -18,4 +18,8 @@ describe('mergePosts', () => {
       post3,
     ]);
   });
+
+  test('[AC-02.3] returns the same posts when the next page is empty', () => {
+    expect(mergePosts([post1, post2], [])).toEqual([post1, post2]);
+  });
 });
