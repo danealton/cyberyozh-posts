@@ -67,6 +67,8 @@
                     "group": [
                       "react",
                       "react/**",
+                      "react-dom",
+                      "react-dom/**",
                       "next",
                       "next/**",
                       "next-intl",
@@ -77,8 +79,8 @@
                     "message": "This layer must not import it. Move the code to a layer that may: docs/specs/03-layer-boundaries.md."
                   },
                   {
-                    "group": ["../**"],
-                    "message": "Use the @/ alias instead of a ../ path."
+                    "group": ["..", "**/../**"],
+                    "message": "Use the @/ alias instead of a path with '..'."
                   }
                 ]
               }
@@ -101,6 +103,8 @@
                     "group": [
                       "react",
                       "react/**",
+                      "react-dom",
+                      "react-dom/**",
                       "next",
                       "next/**",
                       "next-intl",
@@ -112,8 +116,8 @@
                     "message": "This layer must not import it. Move the code to a layer that may: docs/specs/03-layer-boundaries.md."
                   },
                   {
-                    "group": ["../**"],
-                    "message": "Use the @/ alias instead of a ../ path."
+                    "group": ["..", "**/../**"],
+                    "message": "Use the @/ alias instead of a path with '..'."
                   }
                 ]
               }
@@ -136,6 +140,8 @@
                     "group": [
                       "react",
                       "react/**",
+                      "react-dom",
+                      "react-dom/**",
                       "next",
                       "next/**",
                       "next-intl",
@@ -148,8 +154,8 @@
                     "message": "This layer must not import it. Move the code to a layer that may: docs/specs/03-layer-boundaries.md."
                   },
                   {
-                    "group": ["../**"],
-                    "message": "Use the @/ alias instead of a ../ path."
+                    "group": ["..", "**/../**"],
+                    "message": "Use the @/ alias instead of a path with '..'."
                   }
                 ]
               }
@@ -180,8 +186,8 @@
                     "message": "This layer must not import it. Move the code to a layer that may: docs/specs/03-layer-boundaries.md."
                   },
                   {
-                    "group": ["../**"],
-                    "message": "Use the @/ alias instead of a ../ path."
+                    "group": ["..", "**/../**"],
+                    "message": "Use the @/ alias instead of a path with '..'."
                   }
                 ]
               }
