@@ -1,6 +1,6 @@
 # Contracts: CyberYozh Posts
 
-URL format, API, data schemas, Server Actions, timeouts and configuration.
+URL format, API, data schemas, Server Actions, timeouts, configuration and caching.
 
 ---
 
@@ -157,3 +157,17 @@ A retry starts only if `elapsed + pause + 3000 ≤ 7000`. Otherwise the last err
 | Variable       | Default                                | Description                                                                                                                     |
 | :------------- | :------------------------------------- | :------------------------------------------------------------------------------------------------------------------------------ |
 | `API_BASE_URL` | `https://jsonplaceholder.typicode.com` | API address, read on the server during the build and at run time. An empty value means the default; a trailing slash is removed |
+
+---
+
+## 8. Caching
+
+Pages read the list, a post and its comments through `'use cache'` with one `cacheLife` profile, `api`, defined in `next.config.ts`:
+
+| Property     | Value     | Reason                                                                                                     |
+| :----------- | :-------- | :--------------------------------------------------------------------------------------------------------- |
+| `stale`      | 5 minutes | The Next.js default for the client cache                                                                   |
+| `revalidate` | 1 day     | The API itself allows 12 hours (`max-age=43200`) and its data rarely changes                               |
+| `expire`     | 1 year    | After this period a request waits for the API and fails with it, so a short value would expose API outages |
+
+`loadPosts` and `addComment` are not cached.
