@@ -5,4 +5,9 @@ describe('snippet', () => {
   test('[AC-02.5] returns a short text unchanged', () => {
     expect(snippet('short text')).toBe('short text');
   });
+
+  test('[AC-02.5] cuts a long text after the last whole word and appends an ellipsis', () => {
+    const start = Array(19).fill('word').join(' ');
+    expect(snippet(`${start} boundary of the limit`)).toBe(`${start}…`);
+  });
 });
