@@ -124,7 +124,7 @@ type AddCommentState =
 - `comments` holds all added comments and is never shortened by an error.
 - `key` comes from `crypto.randomUUID()`, because the API returns the same `id` for every comment.
 - `values` holds the submitted values. React resets the form after an action, so the fields take their default values from here.
-- An invalid `postId` or a malformed `prevState` throws an exception.
+- An invalid `postId`, a malformed `prevState`, or a form field that is missing or is not a string (for example, a file) throws an exception; the API is not called.
 
 ---
 

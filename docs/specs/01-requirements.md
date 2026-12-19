@@ -81,7 +81,7 @@ The site has three pages: a list of posts, a post and its comments. All data com
 - **[AC-05.4]** After an invalid submission each wrong field has `aria-invalid` and a message in the interface language, the entered values stay in the form, and nothing is sent to the API.
 - **[AC-05.5]** When the API fails, is unreachable or returns an unexpected response, the optimistic comment disappears, a notification says that the comment was not added, and the entered values stay in the form. The comment is sent once.
 - **[AC-05.6]** Without JavaScript, a valid submission shows the comment and an invalid one shows the field errors. Keeping several added comments is not promised in this mode.
-- **[AC-05.7]** A submission with an invalid post ID or a malformed previous state is rejected with an exception, without calling the API.
+- **[AC-05.7]** A submission with an invalid post ID, a malformed previous state, or a form field that is missing or is not a string is rejected with an exception, without calling the API.
 - **[AC-05.8]** With JavaScript, the comment appears in the list before the API answers.
 
 ### [REQ-I18N-06] Languages
