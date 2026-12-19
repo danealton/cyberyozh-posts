@@ -9,4 +9,13 @@ describe('mergePosts', () => {
   test('[AC-02.2] appends the next page and keeps the order', () => {
     expect(mergePosts([post1, post2], [post3])).toEqual([post1, post2, post3]);
   });
+
+  test('[AC-02.3] keeps the first of two posts with the same ID', () => {
+    const duplicate: Post = { ...post2, title: 'Second again' };
+    expect(mergePosts([post1, post2], [duplicate, post3])).toEqual([
+      post1,
+      post2,
+      post3,
+    ]);
+  });
 });
