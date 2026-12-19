@@ -1,0 +1,44 @@
+import { afterEach, describe, expect, test, vi } from 'vitest';
+import type { Post } from '@/domain/posts';
+import { getPosts } from './jsonplaceholder';
+
+const API = 'https://jsonplaceholder.typicode.com';
+
+// The body of a Response is read once, so every call needs a new one.
+function stubFetch(respond: () => Response) {
+  const fetchMock = vi.fn<typeof fetch>(async () => respond());
+  vi.stubGlobal('fetch', fetchMock);
+  return {
+    requests: () =>
+      fetchMock.mock.calls.map(([input, init]) => {
+        const { method, url } = new Request(input, init);
+        return `${method} ${url}`;
+      }),
+  };
+}
+
+function postsFrom(firstId: number, count: number): Post[] {
+  return Array.from({ length: count }, (_, index) => {
+    const id = firstId + index;
+    return { id, title: `Title ${id}`, body: `Body ${id}` };
+  });
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe('getPosts', () => {
+  test('[AC-07.1] requests the first page and reports a next one', async () => {
+    const posts = postsFrom(1, 12);
+    const api = stubFetch(() =>
+      Response.json(
+        posts.map((post) => ({ ...post, userId: 1 })),
+        { headers: { 'X-Total-Count': '100' } },
+      ),
+    );
+
+    expect(await getPosts(0)).toEqual({ posts, hasMore: true });
+    expect(api.requests()).toEqual([`GET ${API}/posts?_start=0&_limit=12`]);
+  });
+});
