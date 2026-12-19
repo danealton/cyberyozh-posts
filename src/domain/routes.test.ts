@@ -32,4 +32,12 @@ describe('parsePostRoute', () => {
       view: 'post',
     });
   });
+
+  test('[AC-01.2] returns the locale, the ID and the view for the path of comments', () => {
+    expect(parsePostRoute('/ru/post-12-comments')).toEqual({
+      locale: 'ru',
+      id: 12,
+      view: 'comments',
+    });
+  });
 });
