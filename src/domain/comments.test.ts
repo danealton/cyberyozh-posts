@@ -105,4 +105,62 @@ describe('commentSchema', () => {
       [field]: ['too_long'],
     });
   });
+
+  test.each([
+    {
+      label: 'a name of 100 characters',
+      field: 'name',
+      value: 'a'.repeat(100),
+    },
+    {
+      label: 'an email of 254 characters',
+      field: 'email',
+      value: `${'a'.repeat(249)}@b.co`,
+    },
+    {
+      label: 'a body of 1000 characters',
+      field: 'body',
+      value: 'a'.repeat(1000),
+    },
+  ])('[AC-05.3] accepts $label', ({ field, value }) => {
+    const values = {
+      name: 'Ann Lee',
+      email: 'a@b.co',
+      body: 'Nice post',
+      [field]: value,
+    };
+    expect(commentSchema.safeParse(values)).toEqual({
+      success: true,
+      data: values,
+    });
+  });
+
+  test('[AC-05.3] counts a CRLF in the body as one character of the limit', () => {
+    const start = 'a'.repeat(499);
+    const end = 'a'.repeat(500);
+    expect(
+      commentSchema.safeParse({
+        name: 'Ann Lee',
+        email: 'a@b.co',
+        body: `${start}\r\n${end}`,
+      }),
+    ).toEqual({
+      success: true,
+      data: { name: 'Ann Lee', email: 'a@b.co', body: `${start}\n${end}` },
+    });
+  });
+
+  test('[AC-05.3] does not count the spaces around the body towards the limit', () => {
+    const body = 'a'.repeat(1000);
+    expect(
+      commentSchema.safeParse({
+        name: 'Ann Lee',
+        email: 'a@b.co',
+        body: ` ${body} `,
+      }),
+    ).toEqual({
+      success: true,
+      data: { name: 'Ann Lee', email: 'a@b.co', body },
+    });
+  });
 });
