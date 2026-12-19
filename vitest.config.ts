@@ -8,7 +8,7 @@ export default defineConfig({
     include: ['{src,test}/**/*.test.ts'],
     passWithNoTests: true,
     coverage: {
-      include: ['src/{domain,services}/**/*.ts'],
+      include: ['src/{domain,services,actions}/**/*.ts'],
       exclude: ['**/*.test.ts'],
       reporter: ['text'],
       thresholds: { 100: true },
