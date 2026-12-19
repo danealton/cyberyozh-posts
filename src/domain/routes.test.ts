@@ -49,6 +49,7 @@ describe('parsePostRoute', () => {
     '/en/post-1-commentsx',
     '/en/post-1/comments',
     '/en/de/post-1',
+    '/en/ru/post-1',
     '/fr/post-1',
     '/en/posts/1',
     '/en/post-99999999999999999999',

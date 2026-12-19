@@ -1,7 +1,12 @@
-type Locale = 'en' | 'ru';
+const LOCALES = ['en', 'ru'] as const;
+type Locale = (typeof LOCALES)[number];
 type PostRoute = { locale: Locale; id: number; view: 'post' | 'comments' };
 
 const DEFAULT_LOCALE: Locale = 'en';
+
+const POST_ROUTE = new RegExp(
+  `^/(${LOCALES.join('|')})/post-([1-9]\\d*)(-comments)?$`,
+);
 
 export function postPath(id: number, locale: Locale = DEFAULT_LOCALE): string {
   const prefix = locale === DEFAULT_LOCALE ? '' : `/${locale}`;
@@ -13,12 +18,14 @@ export function commentsPath(id: number, locale?: Locale): string {
 }
 
 export function parsePostRoute(path: string): PostRoute | null {
-  const [, locale, id, comments] = path.match(
-    /\/(\w+)\/post-(\d+)(-comments)?/,
-  ) as RegExpMatchArray;
+  const match = path.match(POST_ROUTE);
+  if (!match) return null;
+  const [, locale, id, comments] = match;
+  const postId = Number(id);
+  if (!Number.isSafeInteger(postId)) return null;
   return {
     locale: locale as Locale,
-    id: Number(id),
+    id: postId,
     view: comments ? 'comments' : 'post',
   };
 }
