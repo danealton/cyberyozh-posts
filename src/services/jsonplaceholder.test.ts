@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import type { Comment } from '@/domain/comments';
 import type { Post } from '@/domain/posts';
-import { getComments, getPost, getPosts } from './jsonplaceholder';
+import {
+  createComment,
+  getComments,
+  getPost,
+  getPosts,
+} from './jsonplaceholder';
 
 const API = 'https://jsonplaceholder.typicode.com';
 
@@ -9,12 +14,11 @@ const API = 'https://jsonplaceholder.typicode.com';
 function stubFetch(respond: () => Response) {
   const fetchMock = vi.fn<typeof fetch>(async () => respond());
   vi.stubGlobal('fetch', fetchMock);
+  const sent = () =>
+    fetchMock.mock.calls.map(([input, init]) => new Request(input, init));
   return {
-    requests: () =>
-      fetchMock.mock.calls.map(([input, init]) => {
-        const { method, url } = new Request(input, init);
-        return `${method} ${url}`;
-      }),
+    sent,
+    requests: () => sent().map(({ method, url }) => `${method} ${url}`),
   };
 }
 
@@ -124,5 +128,28 @@ describe('getComments', () => {
 
     expect(await getComments(101)).toEqual([]);
     expect(api.requests()).toEqual([`GET ${API}/posts/101/comments`]);
+  });
+});
+
+describe('createComment', () => {
+  test('[AC-07.5] sends a comment as JSON and converts postId to a number', async () => {
+    const input = {
+      name: 'Name',
+      email: 'name@example.com',
+      body: 'First line\nSecond line',
+    };
+    const api = stubFetch(() =>
+      Response.json({ ...input, postId: '12', id: 501 }, { status: 201 }),
+    );
+
+    expect(await createComment(12, input)).toEqual({
+      ...input,
+      postId: 12,
+      id: 501,
+    });
+    expect(api.requests()).toEqual([`POST ${API}/posts/12/comments`]);
+    const [request] = api.sent();
+    expect(request?.headers.get('content-type')).toBe('application/json');
+    expect(await request?.json()).toEqual(input);
   });
 });

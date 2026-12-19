@@ -38,3 +38,10 @@ export async function getComments(postId: number): Promise<Comment[]> {
   const response = await fetch(`${API}/posts/${postId}/comments`);
   return commentResponseSchema.array().parse(await response.json());
 }
+
+export async function createComment(
+  _postId: number,
+  _input: Pick<Comment, 'name' | 'email' | 'body'>,
+): Promise<Comment> {
+  throw new Error('Not implemented');
+}
