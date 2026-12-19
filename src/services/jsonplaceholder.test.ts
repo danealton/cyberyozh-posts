@@ -106,8 +106,8 @@ describe('getComments', () => {
       {
         postId: 1,
         id: 2,
-        name: 'Name 2',
-        email: 'second@example.com',
+        name: `${'n'.repeat(100)} `,
+        email: 'not an email ',
         body: 'Body 2 ',
       },
     ];
@@ -117,5 +117,12 @@ describe('getComments', () => {
 
     expect(await getComments(1)).toEqual(comments);
     expect(api.requests()).toEqual([`GET ${API}/posts/1/comments`]);
+  });
+
+  test('[AC-07.4] accepts an empty list', async () => {
+    const api = stubFetch(() => Response.json([]));
+
+    expect(await getComments(101)).toEqual([]);
+    expect(api.requests()).toEqual([`GET ${API}/posts/101/comments`]);
   });
 });

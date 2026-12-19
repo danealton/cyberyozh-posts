@@ -11,6 +11,14 @@ const postSchema = z.object({
   body: z.string(),
 });
 
+const commentResponseSchema = z.object({
+  postId: z.number(),
+  id: z.number(),
+  name: z.string(),
+  email: z.string(),
+  body: z.string(),
+});
+
 type PostsPage = { posts: Post[]; hasMore: boolean };
 
 export async function getPosts(offset: number): Promise<PostsPage> {
@@ -26,6 +34,7 @@ export async function getPost(id: number): Promise<Post | null> {
   return postSchema.parse(await response.json());
 }
 
-export async function getComments(_postId: number): Promise<Comment[]> {
-  throw new Error('Not implemented');
+export async function getComments(postId: number): Promise<Comment[]> {
+  const response = await fetch(`${API}/posts/${postId}/comments`);
+  return commentResponseSchema.array().parse(await response.json());
 }
