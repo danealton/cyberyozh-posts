@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { commentsPath, postPath } from './routes';
+import { commentsPath, parsePostRoute, postPath } from './routes';
 
 describe('postPath', () => {
   test('[AC-01.3] returns a path without a prefix when no locale is given', () => {
@@ -21,5 +21,15 @@ describe('commentsPath', () => {
     { args: [7, 'ru'], path: '/ru/post-7-comments' },
   ])('[AC-01.3] returns $path for the arguments $args', ({ args, path }) => {
     expect(commentsPath(...args)).toBe(path);
+  });
+});
+
+describe('parsePostRoute', () => {
+  test('[AC-01.1] returns the locale, the ID and the view for the path of a post', () => {
+    expect(parsePostRoute('/en/post-1')).toEqual({
+      locale: 'en',
+      id: 1,
+      view: 'post',
+    });
   });
 });
