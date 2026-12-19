@@ -67,8 +67,8 @@ describe('parseLegacyPostRoute', () => {
   test.each([
     { path: '/en/posts/1', route: { locale: 'en', id: 1, view: 'post' } },
     {
-      path: '/ru/posts/7/comments',
-      route: { locale: 'ru', id: 7, view: 'comments' },
+      path: '/ru/posts/12/comments',
+      route: { locale: 'ru', id: 12, view: 'comments' },
     },
   ])(
     '[AC-01.5] returns the locale, the ID and the view for $path',

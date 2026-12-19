@@ -30,6 +30,13 @@ export function parsePostRoute(path: string): PostRoute | null {
   };
 }
 
-export function parseLegacyPostRoute(_path: string): PostRoute | null {
-  throw new Error('Not implemented');
+export function parseLegacyPostRoute(path: string): PostRoute | null {
+  const [, locale, id, comments] = path.match(
+    /\/(\w+)\/posts\/(\d+)(\/comments)?/,
+  ) as RegExpMatchArray;
+  return {
+    locale: locale as Locale,
+    id: Number(id),
+    view: comments ? 'comments' : 'post',
+  };
 }
