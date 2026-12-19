@@ -1,5 +1,10 @@
 import { describe, expect, test } from 'vitest';
-import { commentsPath, parsePostRoute, postPath } from './routes';
+import {
+  commentsPath,
+  parseLegacyPostRoute,
+  parsePostRoute,
+  postPath,
+} from './routes';
 
 describe('postPath', () => {
   test('[AC-01.3] returns a path without a prefix when no locale is given', () => {
@@ -56,4 +61,19 @@ describe('parsePostRoute', () => {
   ])('[AC-01.4] returns null for the malformed path %s', (path) => {
     expect(parsePostRoute(path)).toBeNull();
   });
+});
+
+describe('parseLegacyPostRoute', () => {
+  test.each([
+    { path: '/en/posts/1', route: { locale: 'en', id: 1, view: 'post' } },
+    {
+      path: '/ru/posts/7/comments',
+      route: { locale: 'ru', id: 7, view: 'comments' },
+    },
+  ])(
+    '[AC-01.5] returns the locale, the ID and the view for $path',
+    ({ path, route }) => {
+      expect(parseLegacyPostRoute(path)).toEqual(route);
+    },
+  );
 });

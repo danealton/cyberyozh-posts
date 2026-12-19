@@ -29,3 +29,7 @@ export function parsePostRoute(path: string): PostRoute | null {
     view: comments ? 'comments' : 'post',
   };
 }
+
+export function parseLegacyPostRoute(_path: string): PostRoute | null {
+  throw new Error('Not implemented');
+}
