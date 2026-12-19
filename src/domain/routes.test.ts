@@ -76,4 +76,17 @@ describe('parseLegacyPostRoute', () => {
       expect(parseLegacyPostRoute(path)).toEqual(route);
     },
   );
+
+  test.each([
+    '/en/posts/01',
+    '/en/posts/0',
+    '/en/posts/abc',
+    '/fr/posts/1',
+    '/en/posts/1/x',
+    '/en/post-1',
+    '/en/ru/posts/1',
+    '/en/posts/99999999999999999999',
+  ])('[AC-01.5] returns null for the malformed path %s', (path) => {
+    expect(parseLegacyPostRoute(path)).toBeNull();
+  });
 });
