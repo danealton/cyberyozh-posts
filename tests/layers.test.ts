@@ -15,12 +15,24 @@ type Report = {
   diagnostics: { category: string; location: { path: string } }[];
 };
 
+const frameworks = [
+  'react',
+  'react/jsx-runtime',
+  'react-dom',
+  'react-dom/server',
+  'next',
+  'next/cache',
+  'next-intl',
+  'next-intl/server',
+];
+
+// Other spellings of a parent path that must not bypass the rules.
+const parentPaths = ['..', './../app/x', '@/domain/../app/x'];
+
 const forbiddenImports = {
   domain: [
-    'react',
-    'next',
-    'next/navigation',
-    'next-intl',
+    ...frameworks,
+    ...parentPaths,
     '@/services/x',
     '../services/x',
     '../domain/x',
@@ -32,10 +44,8 @@ const forbiddenImports = {
     '@/unknown/x',
   ],
   services: [
-    'react',
-    'next',
-    'next/cache',
-    'next-intl',
+    ...frameworks,
+    ...parentPaths,
     '@/components/x',
     '../components/x',
     '../services/x',
@@ -46,10 +56,8 @@ const forbiddenImports = {
     '@/unknown/x',
   ],
   actions: [
-    'react',
-    'next',
-    'next/cache',
-    'next-intl',
+    ...frameworks,
+    ...parentPaths,
     '@/components/x',
     '../components/x',
     '../actions/x',
@@ -59,6 +67,7 @@ const forbiddenImports = {
     '@/unknown/x',
   ],
   components: [
+    ...parentPaths,
     '@/services/x',
     '../services/x',
     '../components/x',
@@ -100,10 +109,9 @@ const violations = [
   }`,
 }));
 
-const uiLibraries = ['react', 'next', 'next/navigation', 'next-intl'];
 const everything = [
   'zod',
-  ...uiLibraries,
+  ...frameworks,
   '@/domain/x',
   '@/services/x',
   '@/actions/x',
@@ -132,7 +140,7 @@ const allowedImports = {
     './x',
   ],
   'src/components/ui/valid.tsx': [
-    ...uiLibraries,
+    ...frameworks,
     '@/domain/x',
     '@/actions/x',
     '@/i18n/x',

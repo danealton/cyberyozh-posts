@@ -39,15 +39,15 @@ A layer may skip the one below it: pages call `services` directly.
 
 ## 2. Rules
 
-| Layer                            | May import                                                     | Must not import                                                             |
-| :------------------------------- | :------------------------------------------------------------- | :-------------------------------------------------------------------------- |
-| `domain`                         | `zod`, `domain`                                                | `react`, `next`, `next-intl`, every other layer                             |
-| `services`                       | `zod`, `server-only`, `domain`, `services`                     | `react`, `next`, `next-intl`, `actions`, `app`, `components`, `i18n`, `lib` |
-| `actions`                        | `zod`, `domain`, `services`, `actions`                         | `react`, `next`, `next-intl`, `app`, `components`, `i18n`, `lib`            |
-| `components`                     | `domain`, `actions`, `i18n`, `lib`, `components`, UI libraries | `app`; `services`: components get data from pages and actions               |
-| `app`, `i18n`, `lib`, `proxy.ts` | Everything                                                     | —                                                                           |
+| Layer                            | May import                                                     | Must not import                                                                          |
+| :------------------------------- | :------------------------------------------------------------- | :--------------------------------------------------------------------------------------- |
+| `domain`                         | `zod`, `domain`                                                | `react`, `react-dom`, `next`, `next-intl`, every other layer                             |
+| `services`                       | `zod`, `server-only`, `domain`, `services`                     | `react`, `react-dom`, `next`, `next-intl`, `actions`, `app`, `components`, `i18n`, `lib` |
+| `actions`                        | `zod`, `domain`, `services`, `actions`                         | `react`, `react-dom`, `next`, `next-intl`, `app`, `components`, `i18n`, `lib`            |
+| `components`                     | `domain`, `actions`, `i18n`, `lib`, `components`, UI libraries | `app`; `services`: components get data from pages and actions                            |
+| `app`, `i18n`, `lib`, `proxy.ts` | Everything                                                     | —                                                                                        |
 
-- The rules cover both aliases (`@/services/…`) and relative paths (`../services/…`). In layers with restrictions every `../` import is forbidden, even inside the layer: use the alias.
+- The rules cover both aliases (`@/services/…`) and relative paths (`../services/…`). In layers with restrictions every path with `..` is forbidden (`..`, `./../x`, `@/domain/../x`), even inside the layer: use the alias.
 - A folder or file of `src` that is not listed above follows the rules of `domain`, and only layers without restrictions may import it. To add or rename a layer, change the table and the linter configuration together.
 - `domain` must not use the globals `fetch`, `window`, `document`, `process` and `Date`. Its functions depend only on their arguments.
 
