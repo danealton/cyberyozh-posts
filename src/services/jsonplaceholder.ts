@@ -16,5 +16,5 @@ export async function getPosts(offset: number): Promise<PostsPage> {
   const response = await fetch(`${API}/posts?_start=${offset}&_limit=12`);
   const posts = postSchema.array().parse(await response.json());
   const total = Number(response.headers.get('X-Total-Count'));
-  return { posts, hasMore: posts.length < total };
+  return { posts, hasMore: offset + posts.length < total };
 }

@@ -51,4 +51,13 @@ describe('getPosts', () => {
     expect(await getPosts(96)).toEqual({ posts, hasMore: false });
     expect(api.requests()).toEqual([`GET ${API}/posts?_start=96&_limit=12`]);
   });
+
+  test('[AC-07.1] reports a next page when one post is left', async () => {
+    const posts = postsFrom(97, 3);
+    stubFetch(() =>
+      Response.json(posts, { headers: { 'X-Total-Count': '100' } }),
+    );
+
+    expect(await getPosts(96)).toEqual({ posts, hasMore: true });
+  });
 });
