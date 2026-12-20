@@ -470,6 +470,23 @@ describe('retries', () => {
     },
   );
 
+  test('[AC-08.3] rejects with the last error after three attempts', async () => {
+    vi.useFakeTimers();
+    const statuses = [500, 502, 503, 200];
+    const api = stubFetch(() =>
+      Response.json(post, { status: statuses.shift() }),
+    );
+
+    await Promise.all([
+      expect(getPost(1)).rejects.toMatchObject({
+        name: 'ApiError',
+        status: 503,
+      }),
+      vi.runAllTimersAsync(),
+    ]);
+    expect(api.requests()).toHaveLength(3);
+  });
+
   test('[AC-08.1] gives a repeated request its own timeout', async () => {
     vi.useFakeTimers();
     // Each attempt fits in 3000 ms, both together do not.
