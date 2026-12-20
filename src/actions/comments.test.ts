@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
+import { ZodError } from 'zod';
 import { addComment } from './comments';
-import { initialState } from './state';
+import { type AddCommentState, initialState } from './state';
 
 const API = 'https://jsonplaceholder.typicode.com';
 
@@ -134,6 +135,52 @@ describe('addComment', () => {
         code: 'request_failed',
       });
       expect(fetchMock).toHaveBeenCalledOnce();
+    },
+  );
+
+  test.each([
+    { label: 'a zero post ID', postId: 0 },
+    { label: 'a negative post ID', postId: -1 },
+    { label: 'a fractional post ID', postId: 1.5 },
+    { label: 'NaN as the post ID', postId: Number.NaN },
+    { label: 'a post ID in a string', postId: '7' },
+  ])('[AC-05.7] rejects $label without calling the API', async ({ postId }) => {
+    const fetchMock = stubFetch();
+    const values = { name: 'Ann', email: 'ann@example.com', body: 'Hello' };
+
+    await expect(
+      addComment(postId as number, initialState, formOf(values)),
+    ).rejects.toThrow(ZodError);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    { label: 'null', prevState: null },
+    {
+      label: 'an unknown status',
+      prevState: { status: 'unknown', comments: [] },
+    },
+    {
+      label: 'a comment without a key',
+      prevState: {
+        status: 'ok',
+        comments: [{ name: 'Ann', email: 'ann@example.com', body: 'Hello' }],
+      },
+    },
+    {
+      label: 'an error without the entered values',
+      prevState: { status: 'error', comments: [], code: 'request_failed' },
+    },
+  ])(
+    '[AC-05.7] rejects $label in the previous state without calling the API',
+    async ({ prevState }) => {
+      const fetchMock = stubFetch();
+      const values = { name: 'Ann', email: 'ann@example.com', body: 'Hello' };
+
+      await expect(
+        addComment(7, prevState as AddCommentState, formOf(values)),
+      ).rejects.toThrow(ZodError);
+      expect(fetchMock).not.toHaveBeenCalled();
     },
   );
 });
