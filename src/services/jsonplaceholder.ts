@@ -7,6 +7,7 @@ const DEFAULT_BASE_URL = 'https://jsonplaceholder.typicode.com';
 const TIMEOUT_MS = 3000;
 const MAX_ATTEMPTS = 3;
 const PAUSE_MS = 200;
+const TOTAL_LIMIT_MS = 7000;
 
 const digitsSchema = z.string().regex(/^\d+$/).transform(Number);
 
@@ -69,11 +70,14 @@ async function request<T>(
   path: string,
   handle: (response: Response) => Promise<T>,
 ): Promise<T> {
+  const start = performance.now();
   for (let number = 1; ; number++) {
     try {
       return await attempt(path, handle);
     } catch (error) {
       if (number === MAX_ATTEMPTS || !isTemporary(error)) throw error;
+      const elapsed = performance.now() - start;
+      if (elapsed + TIMEOUT_MS > TOTAL_LIMIT_MS) throw error;
     }
     const pause = PAUSE_MS * 2 ** (number - 1) + Math.random() * PAUSE_MS;
     await new Promise((resolve) => setTimeout(resolve, pause));
