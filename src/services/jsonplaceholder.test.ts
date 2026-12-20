@@ -89,6 +89,7 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+  vi.restoreAllMocks();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -536,6 +537,33 @@ describe('retries', () => {
     ]);
     expect(api.requests()).toHaveLength(3);
   });
+
+  test.each([
+    { random: [0, 0], sentAt: [0, 200, 600] },
+    // A timer drops the fraction: 399.8 ms is 399 ms.
+    { random: [0.999, 0.999], sentAt: [0, 399, 998] },
+    { random: [0.5, 0], sentAt: [0, 300, 700] },
+  ])(
+    '[AC-08.5] sends the attempts at $sentAt ms when the random parts are $random',
+    async ({ random, sentAt }) => {
+      vi.useFakeTimers();
+      vi.spyOn(Math, 'random').mockImplementation(() => random.shift() ?? 0);
+      const start = Date.now();
+      const actual: number[] = [];
+      stubFetch(() => {
+        actual.push(Date.now() - start);
+        return new Response('Not JSON', { status: 503 });
+      });
+
+      await Promise.all([
+        expect(getPost(1)).rejects.toMatchObject({ status: 503 }),
+        vi.runAllTimersAsync(),
+      ]);
+      expect(actual).toEqual(sentAt);
+      // No pause follows the last attempt.
+      expect(Date.now() - start).toBe(sentAt.at(-1));
+    },
+  );
 
   test('[AC-08.1] gives a repeated request its own timeout', async () => {
     vi.useFakeTimers();
