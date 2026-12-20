@@ -223,4 +223,16 @@ describe('API_BASE_URL', () => {
 
     expect(api.requests()).toEqual(['GET http://stub/posts/1']);
   });
+
+  test.each([undefined, ''])(
+    '[AC-07.7] uses the public API when the address is %j',
+    async (address) => {
+      vi.stubEnv('API_BASE_URL', address);
+      const api = stubFetch(() => Response.json(post));
+
+      await getPost(1);
+
+      expect(api.requests()).toEqual([`GET ${API}/posts/1`]);
+    },
+  );
 });

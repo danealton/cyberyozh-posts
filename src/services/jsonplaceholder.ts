@@ -3,7 +3,7 @@ import { z } from 'zod';
 import type { Comment } from '@/domain/comments';
 import type { Post } from '@/domain/posts';
 
-const API = 'https://jsonplaceholder.typicode.com';
+const DEFAULT_BASE_URL = 'https://jsonplaceholder.typicode.com';
 
 const postSchema = z.object({
   id: z.number(),
@@ -19,23 +19,27 @@ const commentResponseSchema = z.object({
   body: z.string(),
 });
 
+function baseUrl(): string {
+  return (process.env.API_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
+}
+
 type PostsPage = { posts: Post[]; hasMore: boolean };
 
 export async function getPosts(offset: number): Promise<PostsPage> {
-  const response = await fetch(`${API}/posts?_start=${offset}&_limit=12`);
+  const response = await fetch(`${baseUrl()}/posts?_start=${offset}&_limit=12`);
   const posts = postSchema.array().parse(await response.json());
   const total = Number(response.headers.get('X-Total-Count'));
   return { posts, hasMore: offset + posts.length < total };
 }
 
 export async function getPost(id: number): Promise<Post | null> {
-  const response = await fetch(`${API}/posts/${id}`);
+  const response = await fetch(`${baseUrl()}/posts/${id}`);
   if (response.status === 404) return null;
   return postSchema.parse(await response.json());
 }
 
 export async function getComments(postId: number): Promise<Comment[]> {
-  const response = await fetch(`${API}/posts/${postId}/comments`);
+  const response = await fetch(`${baseUrl()}/posts/${postId}/comments`);
   return commentResponseSchema.array().parse(await response.json());
 }
 
@@ -43,7 +47,7 @@ export async function createComment(
   postId: number,
   input: Pick<Comment, 'name' | 'email' | 'body'>,
 ): Promise<Comment> {
-  const response = await fetch(`${API}/posts/${postId}/comments`, {
+  const response = await fetch(`${baseUrl()}/posts/${postId}/comments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
