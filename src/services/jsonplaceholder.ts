@@ -32,12 +32,16 @@ function request(path: string, init?: RequestInit): Promise<Response> {
   return fetch(`${baseUrl.replace(/\/$/, '')}${path}`, init);
 }
 
+async function read<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
+  if (!response.ok) throw new ApiError(response.status);
+  return schema.parse(await response.json());
+}
+
 type PostsPage = { posts: Post[]; hasMore: boolean };
 
 export async function getPosts(offset: number): Promise<PostsPage> {
   const response = await request(`/posts?_start=${offset}&_limit=12`);
-  if (!response.ok) throw new ApiError(response.status);
-  const posts = postSchema.array().parse(await response.json());
+  const posts = await read(response, postSchema.array());
   const total = Number(response.headers.get('X-Total-Count'));
   return { posts, hasMore: offset + posts.length < total };
 }
@@ -45,14 +49,12 @@ export async function getPosts(offset: number): Promise<PostsPage> {
 export async function getPost(id: number): Promise<Post | null> {
   const response = await request(`/posts/${id}`);
   if (response.status === 404) return null;
-  if (!response.ok) throw new ApiError(response.status);
-  return postSchema.parse(await response.json());
+  return read(response, postSchema);
 }
 
 export async function getComments(postId: number): Promise<Comment[]> {
   const response = await request(`/posts/${postId}/comments`);
-  if (!response.ok) throw new ApiError(response.status);
-  return commentResponseSchema.array().parse(await response.json());
+  return read(response, commentResponseSchema.array());
 }
 
 export async function createComment(
@@ -64,6 +66,5 @@ export async function createComment(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
   });
-  if (!response.ok) throw new ApiError(response.status);
-  return commentResponseSchema.parse(await response.json());
+  return read(response, commentResponseSchema);
 }

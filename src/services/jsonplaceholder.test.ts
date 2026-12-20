@@ -199,12 +199,13 @@ describe('API errors', () => {
     vi.useFakeTimers();
     stubFetch(() => new Response('Not JSON', { status }));
 
-    const rejection = expect(calls[name]()).rejects.toMatchObject({
-      name: 'ApiError',
-      message: `API responded with status ${status}`,
-    });
-    await vi.runAllTimersAsync();
-    await rejection;
+    await Promise.all([
+      expect(calls[name]()).rejects.toMatchObject({
+        name: 'ApiError',
+        message: `API responded with status ${status}`,
+      }),
+      vi.runAllTimersAsync(),
+    ]);
   });
 
   const post = { id: '1', title: 'Title 1', body: 'Body 1' };
