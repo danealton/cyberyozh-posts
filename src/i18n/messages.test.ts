@@ -3,6 +3,13 @@ import { describe, expect, test } from 'vitest';
 import en from './messages/en.json';
 import ru from './messages/ru.json';
 
+test('[AC-06.2] the English and Russian dictionaries have the same keys', () => {
+  const keys = keyPaths(en);
+
+  expect(keys).not.toEqual([]);
+  expect(keyPaths(ru)).toEqual(keys);
+});
+
 describe('Comments.count', () => {
   test.each([
     [0, '0 комментариев'],
@@ -24,3 +31,13 @@ describe('Comments.count', () => {
     expect(t('Comments.count', { count })).toBe(text);
   });
 });
+
+function keyPaths(messages: object, prefix = ''): string[] {
+  return Object.entries(messages)
+    .flatMap(([key, value]) =>
+      typeof value === 'string'
+        ? `${prefix}${key}`
+        : keyPaths(value, `${prefix}${key}.`),
+    )
+    .sort();
+}
