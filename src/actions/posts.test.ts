@@ -36,6 +36,18 @@ describe('loadPosts', () => {
     ]);
   });
 
+  test('[AC-02.6] accepts a zero offset', async () => {
+    stubFetch([]);
+
+    expect(await loadPosts(0)).toEqual({ posts: [], hasMore: true });
+  });
+
+  test('[AC-02.6] returns no posts and no next page at the end of the list', async () => {
+    stubFetch([]);
+
+    expect(await loadPosts(100)).toEqual({ posts: [], hasMore: false });
+  });
+
   test.each([
     { label: 'a negative number', offset: -1 },
     { label: 'a fraction', offset: 1.5 },
