@@ -18,7 +18,7 @@ function stubFetch(respond = echo) {
   return fetchMock;
 }
 
-function formOf(values: Record<string, string>): FormData {
+function formOf(values: Record<string, string | File>): FormData {
   const formData = new FormData();
   for (const [name, value] of Object.entries(values)) {
     formData.set(name, value);
@@ -183,4 +183,80 @@ describe('addComment', () => {
       expect(fetchMock).not.toHaveBeenCalled();
     },
   );
+
+  test.each<{ label: string; values: Record<string, string | File> }>([
+    {
+      label: 'a form without the email',
+      values: { name: 'Ann', body: 'Hello' },
+    },
+    {
+      label: 'a file instead of the text',
+      values: {
+        name: 'Ann',
+        email: 'ann@example.com',
+        body: new File(['Hello'], 'hello.txt'),
+      },
+    },
+    {
+      label: 'an empty name in a form without the email',
+      values: { name: '', body: 'Hello' },
+    },
+  ])('[AC-05.7] rejects $label without calling the API', async ({ values }) => {
+    const fetchMock = stubFetch();
+
+    await expect(addComment(7, initialState, formOf(values))).rejects.toThrow(
+      ZodError,
+    );
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  test.each([
+    { label: 'post ID', postId: 0, prevState: initialState },
+    { label: 'previous state', postId: 7, prevState: null },
+  ])(
+    '[AC-05.7] rejects an invalid $label even when the form is empty',
+    async ({ postId, prevState }) => {
+      const fetchMock = stubFetch();
+      const values = { name: '', email: '', body: '' };
+
+      await expect(
+        addComment(postId, prevState as AddCommentState, formOf(values)),
+      ).rejects.toThrow(ZodError);
+      expect(fetchMock).not.toHaveBeenCalled();
+    },
+  );
+
+  test('[AC-05.4] accepts a corrected form after an invalid one', async () => {
+    stubFetch();
+    const first = { name: 'Ann', email: 'ann@example.com', body: 'Hello' };
+    const second = { name: 'Bob', email: 'bob@example.com', body: 'Hi' };
+
+    const added = await addComment(7, initialState, formOf(first));
+    const invalid = await addComment(7, added, formOf({ ...second, name: '' }));
+    const state = await addComment(7, invalid, formOf(second));
+
+    expect(invalid).toHaveProperty('fieldErrors');
+    expect(state).toEqual({
+      status: 'ok',
+      comments: [...added.comments, { key: expect.any(String), ...second }],
+    });
+  });
+
+  test('[AC-05.5] accepts the same form after an API failure', async () => {
+    const first = { name: 'Ann', email: 'ann@example.com', body: 'Hello' };
+    const second = { name: 'Bob', email: 'bob@example.com', body: 'Hi' };
+
+    stubFetch();
+    const added = await addComment(7, initialState, formOf(first));
+    stubFetch(async () => Response.json({}, { status: 503 }));
+    const failed = await addComment(7, added, formOf(second));
+    stubFetch();
+    const state = await addComment(7, failed, formOf(second));
+
+    expect(failed).toHaveProperty('code', 'request_failed');
+    expect(state).toEqual({
+      status: 'ok',
+      comments: [...added.comments, { key: expect.any(String), ...second }],
+    });
+  });
 });
