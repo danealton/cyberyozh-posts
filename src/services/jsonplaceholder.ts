@@ -67,11 +67,10 @@ function isTemporary(error: unknown): boolean {
 async function request<T>(
   path: string,
   handle: (response: Response) => Promise<T>,
-  init?: RequestInit,
 ): Promise<T> {
   for (let number = 1; ; number++) {
     try {
-      return await attempt(path, handle, init);
+      return await attempt(path, handle);
     } catch (error) {
       if (number === MAX_ATTEMPTS || !isTemporary(error)) throw error;
     }
@@ -110,7 +109,7 @@ export function createComment(
   postId: number,
   input: Pick<Comment, 'name' | 'email' | 'body'>,
 ): Promise<Comment> {
-  return request(
+  return attempt(
     `/posts/${postId}/comments`,
     (response) => read(response, commentResponseSchema),
     {
