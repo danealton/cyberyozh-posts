@@ -206,6 +206,28 @@ describe('API errors', () => {
     await vi.runAllTimersAsync();
     await rejection;
   });
+
+  const post = { id: '1', title: 'Title 1', body: 'Body 1' };
+  const comment = {
+    postId: 1,
+    id: '1',
+    name: 'Name',
+    email: 'name@example.com',
+    body: 'Body',
+  };
+
+  test.each([
+    ['getPosts', [post]],
+    ['getPost', post],
+    ['getComments', [comment]],
+    ['createComment', comment],
+  ] as const)('[AC-07.6] %s rejects a string id', async (name, response) => {
+    stubFetch(() =>
+      Response.json(response, { headers: { 'X-Total-Count': '100' } }),
+    );
+
+    await expect(calls[name]()).rejects.toBeInstanceOf(ZodError);
+  });
 });
 
 describe('API_BASE_URL', () => {
