@@ -35,6 +35,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
@@ -170,6 +171,41 @@ describe('createComment', () => {
       await expect(createComment(12, input)).rejects.toBeInstanceOf(ZodError);
     },
   );
+});
+
+describe('API errors', () => {
+  const calls = {
+    getPosts: () => getPosts(0),
+    getPost: () => getPost(1),
+    getComments: () => getComments(1),
+    createComment: () =>
+      createComment(1, {
+        name: 'Name',
+        email: 'name@example.com',
+        body: 'Body',
+      }),
+  };
+
+  test.each([
+    ['getPosts', 500],
+    ['getPosts', 404],
+    ['getPost', 500],
+    ['getPost', 400],
+    ['getComments', 500],
+    ['getComments', 404],
+    ['createComment', 500],
+    ['createComment', 404],
+  ] as const)('[AC-07.6] %s rejects status %i', async (name, status) => {
+    vi.useFakeTimers();
+    stubFetch(() => new Response('Not JSON', { status }));
+
+    const rejection = expect(calls[name]()).rejects.toMatchObject({
+      name: 'ApiError',
+      message: `API responded with status ${status}`,
+    });
+    await vi.runAllTimersAsync();
+    await rejection;
+  });
 });
 
 describe('API_BASE_URL', () => {
