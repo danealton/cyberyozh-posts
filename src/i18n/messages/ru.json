@@ -5,6 +5,19 @@
   "Comments": {
     "count": "{count, plural, one {# комментарий} few {# комментария} many {# комментариев} other {# комментария}}"
   },
+  "Error": {
+    "title": "Что-то пошло не так",
+    "description": "Не удалось загрузить страницу. Попробуйте ещё раз.",
+    "retry": "Попробовать ещё раз"
+  },
+  "NotFound": {
+    "title": "Страница не найдена",
+    "description": "По этому адресу ничего нет."
+  },
+  "Post": {
+    "comments": "Комментарии",
+    "loading": "Пост загружается…"
+  },
   "Posts": {
     "title": "Посты",
     "description": "Посты из JSONPlaceholder",

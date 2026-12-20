@@ -44,7 +44,7 @@ The site has three pages: a list of posts, a post and its comments. All data com
 - **[AC-01.1]** `/`, `/post-{id}` and `/post-{id}-comments` open the list, the post and its comments in English, without a locale prefix.
 - **[AC-01.2]** `/ru`, `/ru/post-{id}` and `/ru/post-{id}-comments` open the same pages in Russian.
 - **[AC-01.3]** Links to posts and comments use the same format: no prefix for English, `/ru` for Russian.
-- **[AC-01.4]** A malformed address returns status 404 and the not-found page: `/post-0`, `/post-01`, `/post-abc`, `/post-1-commentsx`, `/de/post-1`, or an ID above `Number.MAX_SAFE_INTEGER`.
+- **[AC-01.4]** An unknown or malformed address returns status 404 and the not-found page: `/nope`, `/post-0`, `/post-01`, `/post-abc`, `/post-1-commentsx`, `/de/post-1`, or an ID above `Number.MAX_SAFE_INTEGER`. Its text and language are in the HTML from the server, so it works without JavaScript. Exception: an address without a locale and with a dot in its first segment, such as `/foo.bar`, looks like a file and gets the built-in page of Next.js, also with status 404.
 - **[AC-01.5]** A valid legacy path redirects to the matching page and keeps the locale and the query: `/ru/posts/1/comments?x=1` → `/ru/post-1-comments?x=1`. A malformed legacy path returns 404.
 - **[AC-01.6]** `/en/post-1` and `/post-1/` redirect to `/post-1`.
 - **[AC-01.7]** Static files under `/_next` are served without rewriting.
@@ -66,6 +66,7 @@ The site has three pages: a list of posts, a post and its comments. All data com
 - **[AC-03.4]** The document title contains the title of the post.
 - **[AC-03.5]** When the API keeps failing, an error page with a retry button appears. Once the API has recovered, the button shows the post.
 - **[AC-03.6]** A post that was not prerendered is served from the route cache from the second request on.
+- **[AC-03.7]** After a click on a link to a post that is not ready yet, a loading state appears before the API answers.
 
 ### [REQ-COMMENTS-04] List of comments
 

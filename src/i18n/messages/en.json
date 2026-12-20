@@ -5,6 +5,19 @@
   "Comments": {
     "count": "{count, plural, one {# comment} other {# comments}}"
   },
+  "Error": {
+    "title": "Something went wrong",
+    "description": "Could not load the page. Try again.",
+    "retry": "Try again"
+  },
+  "NotFound": {
+    "title": "Page not found",
+    "description": "There is no page at this address."
+  },
+  "Post": {
+    "comments": "Comments",
+    "loading": "Loading the post…"
+  },
   "Posts": {
     "title": "Posts",
     "description": "Posts from JSONPlaceholder",

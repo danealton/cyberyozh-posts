@@ -6,6 +6,12 @@ const SNIPPET =
 
 for (const { path, postPath, showMore } of homePages) {
   test.describe(`list on ${path}`, () => {
+    test.beforeEach(async ({ page }) => {
+      // A prefetched post stays in the cache of the server. The tests of the
+      // cache and of the API failures need posts that are not there yet.
+      await page.route(`**${postPath}*`, (route) => route.abort());
+    });
+
     test('[AC-01.1, AC-01.2, AC-01.3, AC-02.1] shows 12 cards with a title, a snippet and a link', async ({
       page,
     }) => {
