@@ -19,27 +19,28 @@ const commentResponseSchema = z.object({
   body: z.string(),
 });
 
-function baseUrl(): string {
-  return (process.env.API_BASE_URL || DEFAULT_BASE_URL).replace(/\/$/, '');
+function request(path: string, init?: RequestInit): Promise<Response> {
+  const baseUrl = process.env.API_BASE_URL || DEFAULT_BASE_URL;
+  return fetch(`${baseUrl.replace(/\/$/, '')}${path}`, init);
 }
 
 type PostsPage = { posts: Post[]; hasMore: boolean };
 
 export async function getPosts(offset: number): Promise<PostsPage> {
-  const response = await fetch(`${baseUrl()}/posts?_start=${offset}&_limit=12`);
+  const response = await request(`/posts?_start=${offset}&_limit=12`);
   const posts = postSchema.array().parse(await response.json());
   const total = Number(response.headers.get('X-Total-Count'));
   return { posts, hasMore: offset + posts.length < total };
 }
 
 export async function getPost(id: number): Promise<Post | null> {
-  const response = await fetch(`${baseUrl()}/posts/${id}`);
+  const response = await request(`/posts/${id}`);
   if (response.status === 404) return null;
   return postSchema.parse(await response.json());
 }
 
 export async function getComments(postId: number): Promise<Comment[]> {
-  const response = await fetch(`${baseUrl()}/posts/${postId}/comments`);
+  const response = await request(`/posts/${postId}/comments`);
   return commentResponseSchema.array().parse(await response.json());
 }
 
@@ -47,7 +48,7 @@ export async function createComment(
   postId: number,
   input: Pick<Comment, 'name' | 'email' | 'body'>,
 ): Promise<Comment> {
-  const response = await fetch(`${baseUrl()}/posts/${postId}/comments`, {
+  const response = await request(`/posts/${postId}/comments`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(input),
