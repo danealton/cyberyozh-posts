@@ -430,6 +430,46 @@ describe('retries', () => {
     },
   );
 
+  test.each([
+    [
+      'getPost',
+      'status 400',
+      'ApiError',
+      () => new Response('', { status: 400 }),
+    ],
+    [
+      'getPost',
+      'status 499',
+      'ApiError',
+      () => new Response('', { status: 499 }),
+    ],
+    [
+      'getComments',
+      'status 404',
+      'ApiError',
+      () => new Response('', { status: 404 }),
+    ],
+    ['getPost', 'malformed JSON', 'SyntaxError', () => new Response('{"id":')],
+    [
+      'getPost',
+      'a string id',
+      'ZodError',
+      () => Response.json({ ...post, id: '1' }),
+    ],
+  ] as const)(
+    '[AC-08.4] %s does not repeat the request after %s',
+    async (name, _failure, error, respond) => {
+      vi.useFakeTimers();
+      const api = stubFetch(respond);
+
+      await Promise.all([
+        expect(calls[name]()).rejects.toMatchObject({ name: error }),
+        vi.runAllTimersAsync(),
+      ]);
+      expect(api.requests()).toHaveLength(1);
+    },
+  );
+
   test('[AC-08.1] gives a repeated request its own timeout', async () => {
     vi.useFakeTimers();
     // Each attempt fits in 3000 ms, both together do not.

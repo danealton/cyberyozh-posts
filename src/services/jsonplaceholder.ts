@@ -53,8 +53,13 @@ async function attempt<T>(
 }
 
 function isTemporary(error: unknown): boolean {
+  if (error instanceof ApiError) {
+    return error.status >= 500 || error.status === 429;
+  }
+  // A lost connection is a TypeError, in the body too.
   return (
-    error instanceof ApiError && (error.status >= 500 || error.status === 429)
+    error instanceof TypeError ||
+    (error instanceof Error && error.name === 'TimeoutError')
   );
 }
 
