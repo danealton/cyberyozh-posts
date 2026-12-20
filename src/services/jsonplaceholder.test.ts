@@ -470,6 +470,20 @@ describe('retries', () => {
     },
   );
 
+  test('[AC-08.3] returns the post from the third attempt', async () => {
+    vi.useFakeTimers();
+    const statuses = [503, 503, 200];
+    const api = stubFetch(() =>
+      Response.json(post, { status: statuses.shift() }),
+    );
+
+    await Promise.all([
+      expect(getPost(1)).resolves.toEqual(post),
+      vi.runAllTimersAsync(),
+    ]);
+    expect(api.requests()).toHaveLength(3);
+  });
+
   test('[AC-08.3] rejects with the last error after three attempts', async () => {
     vi.useFakeTimers();
     const statuses = [500, 502, 503, 200];

@@ -5,6 +5,7 @@ import type { Post } from '@/domain/posts';
 
 const DEFAULT_BASE_URL = 'https://jsonplaceholder.typicode.com';
 const TIMEOUT_MS = 3000;
+const MAX_ATTEMPTS = 3;
 
 const digitsSchema = z.string().regex(/^\d+$/).transform(Number);
 
@@ -68,11 +69,12 @@ async function request<T>(
   handle: (response: Response) => Promise<T>,
   init?: RequestInit,
 ): Promise<T> {
-  try {
-    return await attempt(path, handle, init);
-  } catch (error) {
-    if (!isTemporary(error)) throw error;
-    return attempt(path, handle, init);
+  for (let number = 1; ; number++) {
+    try {
+      return await attempt(path, handle, init);
+    } catch (error) {
+      if (number === MAX_ATTEMPTS || !isTemporary(error)) throw error;
+    }
   }
 }
 
