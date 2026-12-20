@@ -23,14 +23,12 @@ function stubFetch(respond: () => Response) {
   };
 }
 
+type Attempt = { headersMs: number; bodyMs: number; status?: number };
+
 // Like the real fetch, rejects with the abort reason while it waits for the
-// headers or the body.
-function stubSlowFetch(
-  headersMs: number,
-  bodyMs: number,
-  data: unknown,
-  failures: number[] = [],
-) {
+// headers or the body. The last attempt describes all the following ones.
+function stubSlowFetch(data: unknown, attempts: [Attempt, ...Attempt[]]) {
+  let current = attempts[0];
   const start = Date.now();
   const abortedAt: number[] = [];
   const wait = (ms: number, signal?: AbortSignal | null) =>
@@ -44,7 +42,8 @@ function stubSlowFetch(
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>(async (_input, init) => {
-      const status = failures.shift() ?? 200;
+      current = attempts.shift() ?? current;
+      const { headersMs, bodyMs, status } = current;
       init?.signal?.addEventListener('abort', () => {
         abortedAt.push(Date.now() - start);
       });
@@ -316,7 +315,7 @@ describe('timeout', () => {
     '[AC-08.1] %s aborts an attempt that still waits for the %s at 3000 ms',
     async (name, _part, headersMs, bodyMs, data) => {
       vi.useFakeTimers();
-      const api = stubSlowFetch(headersMs, bodyMs, data);
+      const api = stubSlowFetch(data, [{ headersMs, bodyMs }]);
 
       await Promise.all([
         expect(calls[name]()).rejects.toMatchObject({ name: 'TimeoutError' }),
@@ -379,10 +378,65 @@ describe('retries', () => {
     },
   );
 
+  test.each([
+    [
+      'a network error',
+      () => {
+        throw new TypeError('fetch failed');
+      },
+    ],
+    [
+      'a connection lost in the body',
+      () =>
+        new Response(
+          new ReadableStream({
+            start: (controller) =>
+              controller.error(new TypeError('terminated')),
+          }),
+        ),
+    ],
+  ])('[AC-08.2] repeats the request after %s', async (_failure, fail) => {
+    vi.useFakeTimers();
+    const responses = [fail, () => Response.json(post)];
+    const api = stubFetch(() => responses.shift()?.() ?? Response.error());
+
+    await Promise.all([
+      expect(getPost(1)).resolves.toEqual(post),
+      vi.runAllTimersAsync(),
+    ]);
+    expect(api.requests()).toEqual([
+      `GET ${API}/posts/1`,
+      `GET ${API}/posts/1`,
+    ]);
+  });
+
+  test.each([
+    ['headers', 4000, 0],
+    ['body', 2000, 2000],
+  ])(
+    '[AC-08.2] repeats the request after a timeout of the %s',
+    async (_part, headersMs, bodyMs) => {
+      vi.useFakeTimers();
+      const api = stubSlowFetch(post, [
+        { headersMs, bodyMs },
+        { headersMs: 0, bodyMs: 0 },
+      ]);
+
+      await Promise.all([
+        expect(getPost(1)).resolves.toEqual(post),
+        vi.runAllTimersAsync(),
+      ]);
+      expect(api.abortedAt).toEqual([3000]);
+    },
+  );
+
   test('[AC-08.1] gives a repeated request its own timeout', async () => {
     vi.useFakeTimers();
     // Each attempt fits in 3000 ms, both together do not.
-    stubSlowFetch(2000, 0, post, [503]);
+    stubSlowFetch(post, [
+      { headersMs: 2000, bodyMs: 0, status: 503 },
+      { headersMs: 2000, bodyMs: 0 },
+    ]);
 
     await Promise.all([
       expect(getPost(1)).resolves.toEqual(post),
