@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { ZodError } from 'zod';
 import type { Comment } from '@/domain/comments';
 import type { Post } from '@/domain/posts';
@@ -30,7 +30,12 @@ function postsFrom(firstId: number, count: number): Post[] {
   });
 }
 
+beforeEach(() => {
+  vi.stubEnv('API_BASE_URL', undefined);
+});
+
 afterEach(() => {
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
 });
 
@@ -165,4 +170,57 @@ describe('createComment', () => {
       await expect(createComment(12, input)).rejects.toBeInstanceOf(ZodError);
     },
   );
+});
+
+describe('API_BASE_URL', () => {
+  const post: Post = { id: 1, title: 'Title 1', body: 'Body 1' };
+  const input = { name: 'Name', email: 'name@example.com', body: 'Body' };
+
+  test.each([
+    {
+      name: 'getPosts',
+      call: () => getPosts(0),
+      response: [post],
+      request: 'GET http://stub/posts?_start=0&_limit=12',
+    },
+    {
+      name: 'getPost',
+      call: () => getPost(1),
+      response: post,
+      request: 'GET http://stub/posts/1',
+    },
+    {
+      name: 'getComments',
+      call: () => getComments(1),
+      response: [],
+      request: 'GET http://stub/posts/1/comments',
+    },
+    {
+      name: 'createComment',
+      call: () => createComment(1, input),
+      response: { ...input, postId: '1', id: 501 },
+      request: 'POST http://stub/posts/1/comments',
+    },
+  ])(
+    '[AC-07.7] $name sends the request to the configured address',
+    async ({ call, response, request }) => {
+      vi.stubEnv('API_BASE_URL', 'http://stub');
+      const api = stubFetch(() =>
+        Response.json(response, { headers: { 'X-Total-Count': '1' } }),
+      );
+
+      await call();
+
+      expect(api.requests()).toEqual([request]);
+    },
+  );
+
+  test('[AC-07.7] ignores a trailing slash in the address', async () => {
+    vi.stubEnv('API_BASE_URL', 'http://stub/');
+    const api = stubFetch(() => Response.json(post));
+
+    await getPost(1);
+
+    expect(api.requests()).toEqual(['GET http://stub/posts/1']);
+  });
 });
