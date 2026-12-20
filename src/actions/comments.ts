@@ -1,11 +1,18 @@
 'use server';
 
 import type { AddCommentState } from '@/actions/state';
+import { commentSchema } from '@/domain/comments';
+import { createComment } from '@/services/jsonplaceholder';
 
 export async function addComment(
-  _postId: number,
-  _prevState: AddCommentState,
-  _formData: FormData,
+  postId: number,
+  prevState: AddCommentState,
+  formData: FormData,
 ): Promise<AddCommentState> {
-  throw new Error('Not implemented');
+  const values = commentSchema.parse(Object.fromEntries(formData));
+  await createComment(postId, values);
+  return {
+    status: 'ok',
+    comments: [...prevState.comments, { key: crypto.randomUUID(), ...values }],
+  };
 }
