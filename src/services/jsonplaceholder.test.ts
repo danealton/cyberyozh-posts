@@ -23,12 +23,57 @@ function stubFetch(respond: () => Response) {
   };
 }
 
+// Like the real fetch, rejects with the abort reason while it waits for the
+// headers or the body.
+function stubSlowFetch(headersMs: number, bodyMs: number, data: unknown) {
+  const start = Date.now();
+  const abortedAt: number[] = [];
+  const wait = (ms: number, signal?: AbortSignal | null) =>
+    new Promise<void>((resolve, reject) => {
+      const timer = setTimeout(resolve, ms);
+      signal?.addEventListener('abort', () => {
+        clearTimeout(timer);
+        reject(signal.reason);
+      });
+    });
+  vi.stubGlobal(
+    'fetch',
+    vi.fn<typeof fetch>(async (_input, init) => {
+      init?.signal?.addEventListener('abort', () => {
+        abortedAt.push(Date.now() - start);
+      });
+      await wait(headersMs, init?.signal);
+      const body = new ReadableStream({
+        async start(controller) {
+          await wait(bodyMs, init?.signal);
+          controller.enqueue(new TextEncoder().encode(JSON.stringify(data)));
+          controller.close();
+        },
+      });
+      return new Response(body, { headers: { 'X-Total-Count': '100' } });
+    }),
+  );
+  return { abortedAt };
+}
+
 function postsFrom(firstId: number, count: number): Post[] {
   return Array.from({ length: count }, (_, index) => {
     const id = firstId + index;
     return { id, title: `Title ${id}`, body: `Body ${id}` };
   });
 }
+
+const calls = {
+  getPosts: () => getPosts(0),
+  getPost: () => getPost(1),
+  getComments: () => getComments(1),
+  createComment: () =>
+    createComment(1, {
+      name: 'Name',
+      email: 'name@example.com',
+      body: 'Body',
+    }),
+};
 
 beforeEach(() => {
   vi.stubEnv('API_BASE_URL', undefined);
@@ -193,18 +238,6 @@ describe('createComment', () => {
 });
 
 describe('API errors', () => {
-  const calls = {
-    getPosts: () => getPosts(0),
-    getPost: () => getPost(1),
-    getComments: () => getComments(1),
-    createComment: () =>
-      createComment(1, {
-        name: 'Name',
-        email: 'name@example.com',
-        body: 'Body',
-      }),
-  };
-
   test.each([
     ['getPosts', 500],
     ['getPosts', 404],
@@ -248,6 +281,57 @@ describe('API errors', () => {
 
     await expect(calls[name]()).rejects.toBeInstanceOf(ZodError);
   });
+});
+
+describe('timeout', () => {
+  const item = {
+    postId: 1,
+    id: 1,
+    title: 'Title 1',
+    name: 'Name',
+    email: 'name@example.com',
+    body: 'Body',
+  };
+
+  // Both responses take 4000 ms in total.
+  test.each([
+    ['getPosts', 'headers', 4000, 0, [item]],
+    ['getPosts', 'body', 2000, 2000, [item]],
+    ['getPost', 'headers', 4000, 0, item],
+    ['getPost', 'body', 2000, 2000, item],
+    ['getComments', 'headers', 4000, 0, [item]],
+    ['getComments', 'body', 2000, 2000, [item]],
+    ['createComment', 'headers', 4000, 0, item],
+    ['createComment', 'body', 2000, 2000, item],
+  ] as const)(
+    '[AC-08.1] %s aborts an attempt that still waits for the %s at 3000 ms',
+    async (name, _part, headersMs, bodyMs, data) => {
+      vi.useFakeTimers();
+      const api = stubSlowFetch(headersMs, bodyMs, data);
+
+      await Promise.all([
+        expect(calls[name]()).rejects.toMatchObject({ name: 'TimeoutError' }),
+        vi.runAllTimersAsync(),
+      ]);
+      expect(api.abortedAt[0]).toBe(3000);
+    },
+  );
+
+  test.each([
+    ['getPost', 200],
+    ['getPost', 404],
+    ['createComment', 500],
+  ] as const)(
+    '[AC-08.1] %s leaves no timer after status %i',
+    async (name, status) => {
+      vi.useFakeTimers();
+      stubFetch(() => Response.json(item, { status }));
+
+      await Promise.allSettled([calls[name]()]);
+
+      expect(vi.getTimerCount()).toBe(0);
+    },
+  );
 });
 
 describe('API_BASE_URL', () => {
