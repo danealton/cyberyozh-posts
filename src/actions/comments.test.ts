@@ -5,13 +5,14 @@ import { initialState } from './state';
 const API = 'https://jsonplaceholder.typicode.com';
 
 // Like the real API, returns the sent fields and the same id every time.
-function stubFetch() {
-  const fetchMock = vi.fn<typeof fetch>(async (_input, init) =>
-    Response.json(
-      { ...JSON.parse(String(init?.body)), postId: '7', id: 501 },
-      { status: 201 },
-    ),
+const echo: typeof fetch = async (_input, init) =>
+  Response.json(
+    { ...JSON.parse(String(init?.body)), postId: '7', id: 501 },
+    { status: 201 },
   );
+
+function stubFetch(respond = echo) {
+  const fetchMock = vi.fn(respond);
   vi.stubGlobal('fetch', fetchMock);
   return fetchMock;
 }
@@ -95,4 +96,40 @@ describe('addComment', () => {
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  test.each<{ label: string; respond: typeof fetch }>([
+    {
+      label: 'the API responds with status 503',
+      respond: async () => Response.json({}, { status: 503 }),
+    },
+    {
+      label: 'the API is unreachable',
+      respond: async () => {
+        throw new TypeError('fetch failed');
+      },
+    },
+  ])(
+    '[AC-05.5] returns the entered values after one request when $label',
+    async ({ respond }) => {
+      const fetchMock = stubFetch(respond);
+      const comments = [
+        { key: 'first', name: 'Ann', email: 'ann@example.com', body: 'Hello' },
+      ];
+      const values = { name: ' Bob ', email: 'bob@example.com', body: 'Hi ' };
+
+      const state = await addComment(
+        7,
+        { status: 'ok', comments },
+        formOf(values),
+      );
+
+      expect(state).toEqual({
+        status: 'error',
+        comments,
+        values,
+        code: 'request_failed',
+      });
+      expect(fetchMock).toHaveBeenCalledOnce();
+    },
+  );
 });
