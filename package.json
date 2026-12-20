@@ -28,6 +28,7 @@
     "cn": "0.5.2",
     "lucide-react": "1.94.0",
     "next": "16.5.2",
+    "next-intl": "4.17.2",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "shadcn": "4.24.1",
@@ -52,6 +53,8 @@
     "node": "24.x"
   },
   "allowScripts": {
+    "@parcel/watcher": false,
+    "@swc/core": false,
     "fsevents": false
   }
 }
