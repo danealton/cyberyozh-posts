@@ -1,8 +1,14 @@
 {
+  "App": {
+    "notifications": "Уведомления"
+  },
   "Comments": {
     "count": "{count, plural, one {# комментарий} few {# комментария} many {# комментариев} other {# комментария}}"
   },
   "Posts": {
-    "title": "Посты"
+    "title": "Посты",
+    "description": "Посты из JSONPlaceholder",
+    "showMore": "Показать ещё",
+    "loadFailed": "Не удалось загрузить посты. Попробуйте ещё раз."
   }
 }

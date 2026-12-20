@@ -2,8 +2,15 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
+  cacheLife: {
+    // The reasons for the numbers: docs/specs/02-contracts.md, section 8.
+    api: {
+      stale: 5 * 60,
+      revalidate: 24 * 60 * 60,
+      expire: 365 * 24 * 60 * 60,
+    },
+  },
   turbopack: {
     rules: {
       '*.css': {

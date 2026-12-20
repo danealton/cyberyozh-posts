@@ -10,6 +10,7 @@ for (const { path, lang, title } of [
     await page.goto(path);
 
     await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page).toHaveTitle(title);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
   });
 }

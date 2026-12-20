@@ -3,7 +3,7 @@ import { defineConfig } from '@playwright/test';
 // Not 127.0.0.1: with `--hostname 127.0.0.1` Next.js treats the rewrite of
 // next-intl as external, and `/` redirects to itself.
 const appUrl = 'http://localhost:3100';
-const stubUrl = 'http://127.0.0.1:3101';
+export const stubUrl = 'http://127.0.0.1:3101';
 
 export default defineConfig({
   testDir: 'e2e',

@@ -1,8 +1,14 @@
 {
+  "App": {
+    "notifications": "Notifications"
+  },
   "Comments": {
     "count": "{count, plural, one {# comment} other {# comments}}"
   },
   "Posts": {
-    "title": "Posts"
+    "title": "Posts",
+    "description": "Posts from JSONPlaceholder",
+    "showMore": "Show more",
+    "loadFailed": "Could not load more posts. Try again."
   }
 }
