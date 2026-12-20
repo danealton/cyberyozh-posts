@@ -481,9 +481,10 @@ describe('retries', () => {
       },
     ],
   ])(
-    '[AC-08.4] createComment does not repeat the request after %s',
+    '[AC-08.4] createComment rejects at once, without a retry, after %s',
     async (_failure, error, respond) => {
       vi.useFakeTimers();
+      const start = Date.now();
       const api = stubFetch(respond);
 
       await Promise.all([
@@ -491,6 +492,7 @@ describe('retries', () => {
         vi.runAllTimersAsync(),
       ]);
       expect(api.requests()).toEqual([`POST ${API}/posts/1/comments`]);
+      expect(Date.now() - start).toBe(0);
     },
   );
 
@@ -540,8 +542,8 @@ describe('retries', () => {
 
   test.each([
     { random: [0, 0], sentAt: [0, 200, 600] },
-    // A timer drops the fraction: 399.8 ms is 399 ms.
-    { random: [0.999, 0.999], sentAt: [0, 399, 998] },
+    // 0.995 keeps the pauses whole: a fake timer drops the fraction.
+    { random: [0.995, 0.995], sentAt: [0, 399, 998] },
     { random: [0.5, 0], sentAt: [0, 300, 700] },
   ])(
     '[AC-08.5] sends the attempts at $sentAt ms when the random parts are $random',

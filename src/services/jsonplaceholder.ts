@@ -6,6 +6,7 @@ import type { Post } from '@/domain/posts';
 const DEFAULT_BASE_URL = 'https://jsonplaceholder.typicode.com';
 const TIMEOUT_MS = 3000;
 const MAX_ATTEMPTS = 3;
+const PAUSE_MS = 200;
 
 const digitsSchema = z.string().regex(/^\d+$/).transform(Number);
 
@@ -74,6 +75,8 @@ async function request<T>(
     } catch (error) {
       if (number === MAX_ATTEMPTS || !isTemporary(error)) throw error;
     }
+    const pause = PAUSE_MS * 2 ** (number - 1) + Math.random() * PAUSE_MS;
+    await new Promise((resolve) => setTimeout(resolve, pause));
   }
 }
 
