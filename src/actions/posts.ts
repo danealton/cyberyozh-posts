@@ -1,9 +1,7 @@
 'use server';
 
-import type { Post } from '@/domain/posts';
+import { getPosts } from '@/services/jsonplaceholder';
 
-export async function loadPosts(
-  _offset: number,
-): Promise<{ posts: Post[]; hasMore: boolean }> {
-  throw new Error('Not implemented');
+export async function loadPosts(offset: number) {
+  return getPosts(offset);
 }
