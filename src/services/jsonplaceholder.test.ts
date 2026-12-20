@@ -72,6 +72,19 @@ describe('getPosts', () => {
 
     expect(await getPosts(96)).toEqual({ posts, hasMore: true });
   });
+
+  test.each([null, '', 'x'])(
+    '[AC-07.2] rejects a response with X-Total-Count %j',
+    async (total) => {
+      stubFetch(() =>
+        Response.json(postsFrom(1, 12), {
+          headers: total === null ? {} : { 'X-Total-Count': total },
+        }),
+      );
+
+      await expect(getPosts(0)).rejects.toBeInstanceOf(ZodError);
+    },
+  );
 });
 
 describe('getPost', () => {
