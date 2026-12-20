@@ -601,6 +601,40 @@ describe('retries', () => {
     },
   );
 
+  // With the second pause of 400 ms, 3400 ms are left for two failures.
+  test.each([
+    {
+      name: 'starts an attempt that just fits',
+      secondMs: 1700,
+      error: 'TimeoutError',
+      sentAt: [0, 1900, 4000],
+      finishedAt: 7000,
+    },
+    {
+      name: 'rejects at once when 1 ms is missing',
+      secondMs: 1701,
+      error: 'ApiError',
+      sentAt: [0, 1900],
+      finishedAt: 3601,
+    },
+  ])('[AC-08.7] $name', async ({ secondMs, error, sentAt, finishedAt }) => {
+    vi.useFakeTimers();
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    const start = Date.now();
+    const api = stubSlowFetch(post, [
+      { headersMs: 1700, bodyMs: 0, status: 503 },
+      { headersMs: secondMs, bodyMs: 0, status: 503 },
+      { headersMs: 4000, bodyMs: 0 },
+    ]);
+
+    await Promise.all([
+      expect(getPost(1)).rejects.toMatchObject({ name: error }),
+      vi.runAllTimersAsync(),
+    ]);
+    expect(api.sentAt).toEqual(sentAt);
+    expect(Date.now() - start).toBe(finishedAt);
+  });
+
   test('[AC-08.1] gives a repeated request its own timeout', async () => {
     vi.useFakeTimers();
     // Each attempt fits in 3000 ms, both together do not.
