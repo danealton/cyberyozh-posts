@@ -25,7 +25,12 @@ function stubFetch(respond: () => Response) {
 
 // Like the real fetch, rejects with the abort reason while it waits for the
 // headers or the body.
-function stubSlowFetch(headersMs: number, bodyMs: number, data: unknown) {
+function stubSlowFetch(
+  headersMs: number,
+  bodyMs: number,
+  data: unknown,
+  failures: number[] = [],
+) {
   const start = Date.now();
   const abortedAt: number[] = [];
   const wait = (ms: number, signal?: AbortSignal | null) =>
@@ -39,6 +44,7 @@ function stubSlowFetch(headersMs: number, bodyMs: number, data: unknown) {
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>(async (_input, init) => {
+      const status = failures.shift() ?? 200;
       init?.signal?.addEventListener('abort', () => {
         abortedAt.push(Date.now() - start);
       });
@@ -50,7 +56,10 @@ function stubSlowFetch(headersMs: number, bodyMs: number, data: unknown) {
           controller.close();
         },
       });
-      return new Response(body, { headers: { 'X-Total-Count': '100' } });
+      return new Response(body, {
+        status,
+        headers: { 'X-Total-Count': '100' },
+      });
     }),
   );
   return { abortedAt };
@@ -332,6 +341,54 @@ describe('timeout', () => {
       expect(vi.getTimerCount()).toBe(0);
     },
   );
+});
+
+describe('retries', () => {
+  const post: Post = { id: 1, title: 'Title 1', body: 'Body 1' };
+  const comment: Comment = {
+    postId: 1,
+    id: 1,
+    name: 'Name',
+    email: 'name@example.com',
+    body: 'Body',
+  };
+
+  test.each([
+    ['getPosts', 503, [post], { posts: [post], hasMore: true }],
+    ['getPost', 500, post, post],
+    ['getPost', 503, post, post],
+    ['getPost', 429, post, post],
+    ['getComments', 503, [comment], [comment]],
+  ] as const)(
+    '[AC-08.2] %s repeats the request after status %i',
+    async (name, status, data, expected) => {
+      vi.useFakeTimers();
+      const responses = [
+        new Response('Not JSON', { status }),
+        Response.json(data, { headers: { 'X-Total-Count': '100' } }),
+      ];
+      const api = stubFetch(() => responses.shift() ?? Response.error());
+
+      await Promise.all([
+        expect(calls[name]()).resolves.toEqual(expected),
+        vi.runAllTimersAsync(),
+      ]);
+      const [first, second, ...rest] = api.requests();
+      expect(second).toBe(first);
+      expect(rest).toEqual([]);
+    },
+  );
+
+  test('[AC-08.1] gives a repeated request its own timeout', async () => {
+    vi.useFakeTimers();
+    // Each attempt fits in 3000 ms, both together do not.
+    stubSlowFetch(2000, 0, post, [503]);
+
+    await Promise.all([
+      expect(getPost(1)).resolves.toEqual(post),
+      vi.runAllTimersAsync(),
+    ]);
+  });
 });
 
 describe('API_BASE_URL', () => {
