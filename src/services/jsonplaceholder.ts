@@ -5,16 +5,16 @@ import type { Post } from '@/domain/posts';
 
 const DEFAULT_BASE_URL = 'https://jsonplaceholder.typicode.com';
 
+const digitsSchema = z.string().regex(/^\d+$/).transform(Number);
+
 const postSchema = z.object({
   id: z.number(),
   title: z.string(),
   body: z.string(),
 });
 
-const totalCountSchema = z.string().regex(/^\d+$/).transform(Number);
-
 const commentResponseSchema = z.object({
-  postId: z.union([z.number(), z.string().regex(/^\d+$/).transform(Number)]),
+  postId: z.union([z.number(), digitsSchema]),
   id: z.number(),
   name: z.string(),
   email: z.string(),
@@ -44,7 +44,7 @@ type PostsPage = { posts: Post[]; hasMore: boolean };
 export async function getPosts(offset: number): Promise<PostsPage> {
   const response = await request(`/posts?_start=${offset}&_limit=12`);
   const posts = await read(response, postSchema.array());
-  const total = totalCountSchema.parse(response.headers.get('X-Total-Count'));
+  const total = digitsSchema.parse(response.headers.get('X-Total-Count'));
   return { posts, hasMore: offset + posts.length < total };
 }
 
