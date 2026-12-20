@@ -1,5 +1,5 @@
 {
   "Comments": {
-    "count": "{count}"
+    "count": "{count, plural, one {# комментарий} few {# комментария} many {# комментариев} other {# комментария}}"
   }
 }
