@@ -25,12 +25,12 @@ const commentResponseSchema = z.object({
 class ApiError extends Error {
   override name = 'ApiError';
 
-  constructor(status: number) {
+  constructor(readonly status: number) {
     super(`API responded with status ${status}`);
   }
 }
 
-async function request<T>(
+async function attempt<T>(
   path: string,
   handle: (response: Response) => Promise<T>,
   init?: RequestInit,
@@ -49,6 +49,25 @@ async function request<T>(
     return await handle(response);
   } finally {
     clearTimeout(timer);
+  }
+}
+
+function isTemporary(error: unknown): boolean {
+  return (
+    error instanceof ApiError && (error.status >= 500 || error.status === 429)
+  );
+}
+
+async function request<T>(
+  path: string,
+  handle: (response: Response) => Promise<T>,
+  init?: RequestInit,
+): Promise<T> {
+  try {
+    return await attempt(path, handle, init);
+  } catch (error) {
+    if (!isTemporary(error)) throw error;
+    return attempt(path, handle, init);
   }
 }
 
