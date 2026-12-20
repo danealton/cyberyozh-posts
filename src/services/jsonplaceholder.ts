@@ -76,11 +76,11 @@ async function request<T>(
       return await attempt(path, handle);
     } catch (error) {
       if (number === MAX_ATTEMPTS || !isTemporary(error)) throw error;
+      const pause = PAUSE_MS * 2 ** (number - 1) + Math.random() * PAUSE_MS;
       const elapsed = performance.now() - start;
-      if (elapsed + TIMEOUT_MS > TOTAL_LIMIT_MS) throw error;
+      if (elapsed + pause + TIMEOUT_MS > TOTAL_LIMIT_MS) throw error;
+      await new Promise((resolve) => setTimeout(resolve, pause));
     }
-    const pause = PAUSE_MS * 2 ** (number - 1) + Math.random() * PAUSE_MS;
-    await new Promise((resolve) => setTimeout(resolve, pause));
   }
 }
 
