@@ -470,6 +470,42 @@ describe('retries', () => {
     },
   );
 
+  test.each([
+    ['status 503', 'ApiError', () => new Response('Not JSON', { status: 503 })],
+    [
+      'a network error',
+      'TypeError',
+      () => {
+        throw new TypeError('fetch failed');
+      },
+    ],
+  ])(
+    '[AC-08.4] createComment does not repeat the request after %s',
+    async (_failure, error, respond) => {
+      vi.useFakeTimers();
+      const api = stubFetch(respond);
+
+      await Promise.all([
+        expect(calls.createComment()).rejects.toMatchObject({ name: error }),
+        vi.runAllTimersAsync(),
+      ]);
+      expect(api.requests()).toEqual([`POST ${API}/posts/1/comments`]);
+    },
+  );
+
+  test('[AC-08.4] createComment does not repeat the request after a timeout', async () => {
+    vi.useFakeTimers();
+    const api = stubSlowFetch(comment, [{ headersMs: 4000, bodyMs: 0 }]);
+
+    await Promise.all([
+      expect(calls.createComment()).rejects.toMatchObject({
+        name: 'TimeoutError',
+      }),
+      vi.runAllTimersAsync(),
+    ]);
+    expect(api.abortedAt).toEqual([3000]);
+  });
+
   test('[AC-08.3] returns the post from the third attempt', async () => {
     vi.useFakeTimers();
     const statuses = [503, 503, 200];
