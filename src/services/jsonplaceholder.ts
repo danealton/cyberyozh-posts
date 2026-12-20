@@ -12,7 +12,7 @@ const postSchema = z.object({
 });
 
 const commentResponseSchema = z.object({
-  postId: z.number(),
+  postId: z.union([z.number(), z.string().regex(/^\d+$/).transform(Number)]),
   id: z.number(),
   name: z.string(),
   email: z.string(),
@@ -40,8 +40,13 @@ export async function getComments(postId: number): Promise<Comment[]> {
 }
 
 export async function createComment(
-  _postId: number,
-  _input: Pick<Comment, 'name' | 'email' | 'body'>,
+  postId: number,
+  input: Pick<Comment, 'name' | 'email' | 'body'>,
 ): Promise<Comment> {
-  throw new Error('Not implemented');
+  const response = await fetch(`${API}/posts/${postId}/comments`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(input),
+  });
+  return commentResponseSchema.parse(await response.json());
 }

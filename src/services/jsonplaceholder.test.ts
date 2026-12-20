@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
+import { ZodError } from 'zod';
 import type { Comment } from '@/domain/comments';
 import type { Post } from '@/domain/posts';
 import {
@@ -132,12 +133,13 @@ describe('getComments', () => {
 });
 
 describe('createComment', () => {
+  const input = {
+    name: 'Name',
+    email: 'name@example.com',
+    body: 'First line\nSecond line',
+  };
+
   test('[AC-07.5] sends a comment as JSON and converts postId to a number', async () => {
-    const input = {
-      name: 'Name',
-      email: 'name@example.com',
-      body: 'First line\nSecond line',
-    };
     const api = stubFetch(() =>
       Response.json({ ...input, postId: '12', id: 501 }, { status: 201 }),
     );
@@ -152,4 +154,15 @@ describe('createComment', () => {
     expect(request?.headers.get('content-type')).toBe('application/json');
     expect(await request?.json()).toEqual(input);
   });
+
+  test.each([null, '', 'x7', '7x'])(
+    '[AC-07.6] rejects a response with postId %j',
+    async (postId) => {
+      stubFetch(() =>
+        Response.json({ ...input, postId, id: 501 }, { status: 201 }),
+      );
+
+      await expect(createComment(12, input)).rejects.toBeInstanceOf(ZodError);
+    },
+  );
 });
