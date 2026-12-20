@@ -108,6 +108,10 @@ describe('addComment', () => {
         throw new TypeError('fetch failed');
       },
     },
+    {
+      label: 'the API returns an unexpected response',
+      respond: async () => Response.json({}, { status: 201 }),
+    },
   ])(
     '[AC-05.5] returns the entered values after one request when $label',
     async ({ respond }) => {

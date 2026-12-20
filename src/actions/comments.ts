@@ -23,7 +23,11 @@ export async function addComment(
     const { fieldErrors } = z.flattenError(result.error);
     return { status: 'error', comments, values, fieldErrors };
   }
-  await createComment(postId, result.data);
+  try {
+    await createComment(postId, result.data);
+  } catch {
+    return { status: 'error', comments, values, code: 'request_failed' };
+  }
   return {
     status: 'ok',
     comments: [...comments, { key: crypto.randomUUID(), ...result.data }],
