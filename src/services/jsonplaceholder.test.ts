@@ -73,7 +73,13 @@ describe('getPosts', () => {
     expect(await getPosts(96)).toEqual({ posts, hasMore: true });
   });
 
-  test.each([null, '', 'x'])(
+  test('[AC-07.1] accepts an empty list', async () => {
+    stubFetch(() => Response.json([], { headers: { 'X-Total-Count': '0' } }));
+
+    expect(await getPosts(0)).toEqual({ posts: [], hasMore: false });
+  });
+
+  test.each([null, '', 'x', '-1', '1.5', '7x'])(
     '[AC-07.2] rejects a response with X-Total-Count %j',
     async (total) => {
       stubFetch(() =>

@@ -11,6 +11,8 @@ const postSchema = z.object({
   body: z.string(),
 });
 
+const totalCountSchema = z.string().regex(/^\d+$/).transform(Number);
+
 const commentResponseSchema = z.object({
   postId: z.union([z.number(), z.string().regex(/^\d+$/).transform(Number)]),
   id: z.number(),
@@ -42,7 +44,7 @@ type PostsPage = { posts: Post[]; hasMore: boolean };
 export async function getPosts(offset: number): Promise<PostsPage> {
   const response = await request(`/posts?_start=${offset}&_limit=12`);
   const posts = await read(response, postSchema.array());
-  const total = Number(response.headers.get('X-Total-Count'));
+  const total = totalCountSchema.parse(response.headers.get('X-Total-Count'));
   return { posts, hasMore: offset + posts.length < total };
 }
 
