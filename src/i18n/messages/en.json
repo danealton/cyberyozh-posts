@@ -1,5 +1,8 @@
 {
   "Comments": {
     "count": "{count, plural, one {# comment} other {# comments}}"
+  },
+  "Posts": {
+    "title": "Posts"
   }
 }

@@ -1,8 +1,8 @@
-const LOCALES = ['en', 'ru'] as const;
+export const LOCALES = ['en', 'ru'] as const;
 type Locale = (typeof LOCALES)[number];
 type PostRoute = { locale: Locale; id: number; view: 'post' | 'comments' };
 
-const DEFAULT_LOCALE: Locale = 'en';
+export const DEFAULT_LOCALE: Locale = 'en';
 
 const LOCALE_GROUP = `(${LOCALES.join('|')})`;
 const ID_GROUP = '([1-9]\\d*)';
