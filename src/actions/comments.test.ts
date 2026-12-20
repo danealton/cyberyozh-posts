@@ -68,4 +68,31 @@ describe('addComment', () => {
     ]);
     expect(comments[0].key).not.toBe(comments[1].key);
   });
+
+  test('[AC-05.4] returns the errors and the entered values of an invalid form without calling the API', async () => {
+    const fetchMock = stubFetch();
+    const comments = [
+      { key: 'first', name: 'Ann', email: 'ann@example.com', body: 'Hello' },
+    ];
+    const values = { name: '', email: 'x', body: '  ' };
+
+    const state = await addComment(
+      7,
+      { status: 'ok', comments },
+      // Without JavaScript, React adds its own hidden fields to the form.
+      formOf({ ...values, $ACTION_KEY: 'k1' }),
+    );
+
+    expect(state).toEqual({
+      status: 'error',
+      comments,
+      values,
+      fieldErrors: {
+        name: ['required'],
+        email: ['invalid_email'],
+        body: ['required'],
+      },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
 });
