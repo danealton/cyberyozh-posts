@@ -4,6 +4,7 @@ import type { Comment } from '@/domain/comments';
 import type { Post } from '@/domain/posts';
 
 const DEFAULT_BASE_URL = 'https://jsonplaceholder.typicode.com';
+const TIMEOUT_MS = 3000;
 
 const digitsSchema = z.string().regex(/^\d+$/).transform(Number);
 
@@ -29,9 +30,26 @@ class ApiError extends Error {
   }
 }
 
-function request(path: string, init?: RequestInit): Promise<Response> {
+async function request<T>(
+  path: string,
+  handle: (response: Response) => Promise<T>,
+  init?: RequestInit,
+): Promise<T> {
   const baseUrl = process.env.API_BASE_URL || DEFAULT_BASE_URL;
-  return fetch(`${baseUrl.replace(/\/$/, '')}${path}`, init);
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    controller.abort(new DOMException(undefined, 'TimeoutError'));
+  }, TIMEOUT_MS);
+  try {
+    const response = await fetch(`${baseUrl.replace(/\/$/, '')}${path}`, {
+      ...init,
+      signal: controller.signal,
+    });
+    // The await keeps the timer running until the body is read.
+    return await handle(response);
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function read<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
@@ -41,32 +59,38 @@ async function read<T>(response: Response, schema: z.ZodType<T>): Promise<T> {
 
 type PostsPage = { posts: Post[]; hasMore: boolean };
 
-export async function getPosts(offset: number): Promise<PostsPage> {
-  const response = await request(`/posts?_start=${offset}&_limit=12`);
-  const posts = await read(response, postSchema.array());
-  const total = digitsSchema.parse(response.headers.get('X-Total-Count'));
-  return { posts, hasMore: offset + posts.length < total };
+export function getPosts(offset: number): Promise<PostsPage> {
+  return request(`/posts?_start=${offset}&_limit=12`, async (response) => {
+    const posts = await read(response, postSchema.array());
+    const total = digitsSchema.parse(response.headers.get('X-Total-Count'));
+    return { posts, hasMore: offset + posts.length < total };
+  });
 }
 
-export async function getPost(id: number): Promise<Post | null> {
-  const response = await request(`/posts/${id}`);
-  if (response.status === 404) return null;
-  return read(response, postSchema);
+export function getPost(id: number): Promise<Post | null> {
+  return request(`/posts/${id}`, async (response) => {
+    if (response.status === 404) return null;
+    return read(response, postSchema);
+  });
 }
 
-export async function getComments(postId: number): Promise<Comment[]> {
-  const response = await request(`/posts/${postId}/comments`);
-  return read(response, commentResponseSchema.array());
+export function getComments(postId: number): Promise<Comment[]> {
+  return request(`/posts/${postId}/comments`, (response) =>
+    read(response, commentResponseSchema.array()),
+  );
 }
 
-export async function createComment(
+export function createComment(
   postId: number,
   input: Pick<Comment, 'name' | 'email' | 'body'>,
 ): Promise<Comment> {
-  const response = await request(`/posts/${postId}/comments`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(input),
-  });
-  return read(response, commentResponseSchema);
+  return request(
+    `/posts/${postId}/comments`,
+    (response) => read(response, commentResponseSchema),
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(input),
+    },
+  );
 }
