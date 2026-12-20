@@ -30,6 +30,7 @@ type Attempt = { headersMs: number; bodyMs: number; status?: number };
 function stubSlowFetch(data: unknown, attempts: [Attempt, ...Attempt[]]) {
   let current = attempts[0];
   const start = Date.now();
+  const sentAt: number[] = [];
   const abortedAt: number[] = [];
   const wait = (ms: number, signal?: AbortSignal | null) =>
     new Promise<void>((resolve, reject) => {
@@ -42,6 +43,7 @@ function stubSlowFetch(data: unknown, attempts: [Attempt, ...Attempt[]]) {
   vi.stubGlobal(
     'fetch',
     vi.fn<typeof fetch>(async (_input, init) => {
+      sentAt.push(Date.now() - start);
       current = attempts.shift() ?? current;
       const { headersMs, bodyMs, status } = current;
       init?.signal?.addEventListener('abort', () => {
@@ -61,7 +63,7 @@ function stubSlowFetch(data: unknown, attempts: [Attempt, ...Attempt[]]) {
       });
     }),
   );
-  return { abortedAt };
+  return { sentAt, abortedAt };
 }
 
 function postsFrom(firstId: number, count: number): Post[] {
@@ -564,6 +566,38 @@ describe('retries', () => {
       expect(actual).toEqual(sentAt);
       // No pause follows the last attempt.
       expect(Date.now() - start).toBe(sentAt.at(-1));
+    },
+  );
+
+  test.each([
+    {
+      failure: 'timeouts',
+      attempt: { headersMs: 4000, bodyMs: 0 },
+      error: 'TimeoutError',
+      sentAt: [0, 3200],
+    },
+    {
+      failure: 'slow errors',
+      attempt: { headersMs: 2900, bodyMs: 0, status: 503 },
+      error: 'ApiError',
+      sentAt: [0, 3100],
+    },
+  ])(
+    '[AC-08.6] gives up within 7000 ms after $failure',
+    async ({ attempt, error, sentAt }) => {
+      vi.useFakeTimers();
+      vi.spyOn(Math, 'random').mockReturnValue(0);
+      // performance.now() starts from 0, which would hide a wrong start time.
+      vi.advanceTimersByTime(1000);
+      const start = Date.now();
+      const api = stubSlowFetch(post, [attempt]);
+
+      await Promise.all([
+        expect(getPost(1)).rejects.toMatchObject({ name: error }),
+        vi.runAllTimersAsync(),
+      ]);
+      expect(api.sentAt).toEqual(sentAt);
+      expect(Date.now() - start).toBeLessThanOrEqual(7000);
     },
   );
 
