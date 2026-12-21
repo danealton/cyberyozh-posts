@@ -301,7 +301,7 @@ const mutations: Mutation[] = [
   {
     name: 'show-more-never-hidden',
     file: LIST,
-    edits: [['{hasMore && (', '{(']],
+    edits: [['{hasMore ? (', '{true ? (']],
     kills: ['list.spec.ts:31'],
     killed: true,
   },
@@ -328,7 +328,7 @@ const mutations: Mutation[] = [
         '          onClick={showMore}',
       ],
     ],
-    kills: ['list.spec.ts:46'],
+    kills: ['list.spec.ts:52'],
   },
   {
     name: 'double-click-appends-twice',
@@ -340,7 +340,7 @@ const mutations: Mutation[] = [
         'setPosts((current) => [...current, ...page.posts]);',
       ],
     ],
-    kills: ['list.spec.ts:60'],
+    kills: ['list.spec.ts:66'],
   },
   {
     name: 'no-load-error-toast',
@@ -592,6 +592,37 @@ const mutations: Mutation[] = [
     file: LIST,
     edits: [
       ["page.hasMore ? loaded : `${loaded} ${t('allLoaded')}`", 'loaded'],
+    ],
+    kills: ['a11y.spec.ts:121'],
+    killed: true,
+  },
+  {
+    name: 'no-end-mark',
+    file: LIST,
+    edits: [["{t('allLoaded')}</p>", '</p>']],
+    kills: ['list.spec.ts:31'],
+    killed: true,
+  },
+  {
+    name: 'end-mark-always',
+    file: LIST,
+    edits: [
+      [
+        '      {hasMore ? (',
+        "      <p>{t('allLoaded')}</p>\n      {hasMore ? (",
+      ],
+    ],
+    kills: ['list.spec.ts:31'],
+    killed: true,
+  },
+  {
+    name: 'end-mark-low-contrast',
+    file: LIST,
+    edits: [
+      [
+        'self-center text-muted-foreground',
+        'self-center text-muted-foreground/40',
+      ],
     ],
     kills: ['a11y.spec.ts:121'],
     killed: true,

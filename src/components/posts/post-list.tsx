@@ -66,7 +66,7 @@ export function PostList({ initialPosts, initialHasMore }: PostListProps) {
       <p role="status" className="sr-only">
         <span key={announcement.key}>{announcement.text}</span>
       </p>
-      {hasMore && (
+      {hasMore ? (
         <Button
           variant="outline"
           size="lg"
@@ -78,6 +78,8 @@ export function PostList({ initialPosts, initialHasMore }: PostListProps) {
         >
           {t('showMore')}
         </Button>
+      ) : (
+        <p className="self-center text-muted-foreground">{t('allLoaded')}</p>
       )}
     </>
   );

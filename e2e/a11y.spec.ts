@@ -118,7 +118,7 @@ const announcements = [
 for (const [index, { path, postPath, showMore }] of homePages.entries()) {
   const { page: pageText, last } = announcements[index];
 
-  test(`[AC-09.3, AC-09.4] Show More on ${path} announces the new posts and keeps the focus`, async ({
+  test(`[AC-09.3, AC-09.4, NFR-01] Show More on ${path} announces the new posts and keeps the focus`, async ({
     page,
   }) => {
     // A prefetched post stays in the cache of the server, see list.spec.ts.
@@ -144,5 +144,7 @@ for (const [index, { path, postPath, showMore }] of homePages.entries()) {
     await expect(
       page.getByRole('link', { name: 'Title of post 97', exact: true }),
     ).toBeFocused();
+    // The text that replaces the button.
+    await expectNoViolations(page);
   });
 }

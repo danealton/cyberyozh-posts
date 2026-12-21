@@ -57,6 +57,7 @@ The site has three pages: a list of posts, a post and its comments. All data com
 - **[AC-02.4]** When loading more posts fails, a notification appears, the loaded posts stay and the button remains available.
 - **[AC-02.5]** A snippet is at most 100 characters long, including the `…`, and ends with a whole word unless its first word alone exceeds the limit. Shorter text is unchanged. Line breaks become spaces. The exact rule is in [the contracts](02-contracts.md#4-snippet).
 - **[AC-02.6]** A request for more posts with an offset that is not a non-negative integer is rejected without calling the API. An offset at the end of the list returns no posts and no next page.
+- **[AC-02.7]** When all posts are shown, a text in place of the button says so.
 
 ### [REQ-POST-03] Post
 

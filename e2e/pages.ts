@@ -5,12 +5,14 @@ export const homePages = [
     path: '/',
     postPath: '/post-',
     showMore: 'Show more',
+    allLoaded: 'All posts are shown.',
     loadFailed: 'Could not load more posts. Try again.',
   },
   {
     path: '/ru',
     postPath: '/ru/post-',
     showMore: 'Показать ещё',
+    allLoaded: 'Показаны все посты.',
     loadFailed: 'Не удалось загрузить посты. Попробуйте ещё раз.',
   },
 ];
