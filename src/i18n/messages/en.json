@@ -37,6 +37,8 @@
     "title": "Posts",
     "description": "Posts from JSONPlaceholder",
     "showMore": "Show more",
-    "loadFailed": "Could not load more posts. Try again."
+    "loadFailed": "Could not load more posts. Try again.",
+    "loaded": "{count, plural, one {# more post loaded.} other {# more posts loaded.}}",
+    "allLoaded": "All posts are shown."
   }
 }

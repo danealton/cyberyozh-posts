@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { cacheLife } from 'next/cache';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { LocaleSwitcher } from '@/components/locale-switcher';
+import { PageHeading } from '@/components/page-heading';
 import { PostList } from '@/components/posts/post-list';
 import { DEFAULT_LOCALE } from '@/domain/routes';
 import { getPosts } from '@/services/jsonplaceholder';
@@ -28,7 +29,7 @@ export default async function Home() {
         path={(other) => (other === DEFAULT_LOCALE ? '/' : `/${other}`)}
       />
       <main className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-4 py-8">
-        <h1 className="text-2xl font-semibold">{t('title')}</h1>
+        <PageHeading>{t('title')}</PageHeading>
         <PostList initialPosts={posts} initialHasMore={hasMore} />
       </main>
     </>

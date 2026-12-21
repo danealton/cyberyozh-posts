@@ -22,6 +22,8 @@ Key choices with a short reason each; details in `docs/adr/`, if any.
 
 What the service deliberately does not do, and known gaps.
 
+- After a retry on the error page fails, Back returns to the top of the list instead of the card that was clicked. The loaded posts stay. Without the retry the place is kept; the likely cause is the router refresh that the retry of Next.js performs, but it is not confirmed. Restoring the place ourselves would compete with the scroll restoration of Next.js on every Back, and this case needs two API failures in a row.
+
 ## Next steps
 
 What comes next and why it was postponed.

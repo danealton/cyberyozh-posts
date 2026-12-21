@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { homePages } from './pages';
+import { homePages, settled } from './pages';
 import { test } from './stub';
 
 // The server caches posts, so every test needs a post that no other test opens
@@ -36,7 +36,7 @@ for (const { path, id, title, text, retry } of [
     retry: 'Попробовать ещё раз',
   },
 ]) {
-  test(`[AC-03.5] ${path} shows an error page, and its button loads the post after a recovery`, async ({
+  test(`[AC-03.5, AC-09.1, AC-09.2] ${path} shows an error page, and its button loads the post after a recovery`, async ({
     page,
     stub,
   }) => {
@@ -48,6 +48,14 @@ for (const { path, id, title, text, retry } of [
     await expect(page).toHaveTitle(title);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
     await expect(page.getByText(text)).toBeVisible();
+    // The first load leaves the focus alone.
+    await settled(page);
+    await expect(page.getByRole('heading', { level: 1 })).not.toBeFocused();
+
+    // A failed retry shows a new error page and focuses its heading.
+    await page.getByRole('button', { name: retry }).click();
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(title);
 
     await stub.reset();
     await page.getByRole('button', { name: retry }).click();
@@ -55,6 +63,7 @@ for (const { path, id, title, text, retry } of [
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       `Title of post ${id}`,
     );
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await expect(page).toHaveTitle(`Title of post ${id}`);
   });
 }
@@ -67,10 +76,11 @@ const loadingPosts = [
 for (const [index, { path, showMore }] of homePages.entries()) {
   const { id, loading } = loadingPosts[index];
 
-  test(`[AC-03.7] a click on ${path} shows a loading state until the post is ready`, async ({
+  test(`[AC-03.7, AC-09.1, AC-09.5] a click on ${path} shows a loading state until the post is ready, without motion when asked`, async ({
     page,
     stub,
   }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
     await stub.fail(`/posts/${id}`, { delayMs: 2000 });
     await page.goto(path);
     const link = page.getByRole('link', {
@@ -90,9 +100,15 @@ for (const [index, { path, showMore }] of homePages.entries()) {
       timeout: 1000,
     });
     await expect(page).toHaveTitle(loading, { timeout: 1000 });
+    const pulse = await page
+      .locator('[data-slot="skeleton"]')
+      .first()
+      .evaluate((node) => getComputedStyle(node).animationDuration);
+    expect(Number.parseFloat(pulse)).toBeLessThan(0.001);
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       `Title of post ${id}`,
     );
+    await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await expect(page).toHaveTitle(`Title of post ${id}`);
     await expect(page.getByRole('status')).toBeHidden();
   });

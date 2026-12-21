@@ -117,17 +117,25 @@ The numbers are in [the contracts](02-contracts.md#6-timeouts-and-retries).
 - **[AC-08.6]** All attempts and pauses together fit in the total time limit.
 - **[AC-08.7]** A retry that might not fit in the remaining time is not started, and the last error reaches the caller.
 
+### [REQ-A11Y-09] Focus, announcements and motion
+
+- **[AC-09.1]** After a click on a link inside the site or on the retry button, the keyboard focus moves to the main heading of the page that opens: the list, a post, the comments or the error page. If a loading state comes first, the focus moves when the heading appears. The language switcher is such a link.
+- **[AC-09.2]** On the first load of a page and after Back or Forward in the browser, the focus stays where the browser puts it.
+- **[AC-09.3]** After Show More, a screen reader announces how many posts were added; after the last ones, also that all posts are shown.
+- **[AC-09.4]** After Show More the focus stays on the button. When the last posts load and the button disappears, the focus moves to the first new card.
+- **[AC-09.5]** When the system asks for reduced motion, the pages have no animations or transitions.
+
 ---
 
 ## 3. Non-functional requirements
 
-| ID                                  | Requirement                                                                                                            | Check                                                                                                 |
-| :---------------------------------- | :--------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
-| **[NFR-01]** Accessibility          | axe finds no violations on the three pages in both languages                                                           | e2e                                                                                                   |
-| **[NFR-02]** Layer boundaries       | The linter rejects every import and global forbidden by [the layer rules](03-layer-boundaries.md)                      | Test that runs the linter on violating files                                                          |
-| **[NFR-03]** Container              | `docker build .` needs no arguments; the container runs as a non-root user, becomes healthy and serves the three pages | Smoke script                                                                                          |
-| **[NFR-04]** API compatibility      | The public API matches the response schemas                                                                            | Smoke test outside the gate, run when a schema changes and before a release                           |
-| **[NFR-05]** Server-only API client | No module of `src/services` can reach the browser                                                                      | Unit test that every file has the `server-only` marker; the production build fails on a client import |
+| ID                                  | Requirement                                                                                                                               | Check                                                                                                 |
+| :---------------------------------- | :---------------------------------------------------------------------------------------------------------------------------------------- | :---------------------------------------------------------------------------------------------------- |
+| **[NFR-01]** Accessibility          | axe finds no violations, in both languages, on the three pages, the comment form with field errors, the error page and the not-found page | e2e                                                                                                   |
+| **[NFR-02]** Layer boundaries       | The linter rejects every import and global forbidden by [the layer rules](03-layer-boundaries.md)                                         | Test that runs the linter on violating files                                                          |
+| **[NFR-03]** Container              | `docker build .` needs no arguments; the container runs as a non-root user, becomes healthy and serves the three pages                    | Smoke script                                                                                          |
+| **[NFR-04]** API compatibility      | The public API matches the response schemas                                                                                               | Smoke test outside the gate, run when a schema changes and before a release                           |
+| **[NFR-05]** Server-only API client | No module of `src/services` can reach the browser                                                                                         | Unit test that every file has the `server-only` marker; the production build fails on a client import |
 
 ---
 

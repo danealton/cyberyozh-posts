@@ -128,3 +128,18 @@
     @apply font-sans;
   }
 }
+
+/* Every animation and transition, including those added later, honours the
+   system setting (AC-09.5). Outside any layer, so it wins over the utilities
+   of Tailwind without `!important`. Sonner adds its styles later, and its own
+   selector outweighs `*`, so its container is named with a heavier one. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  html [data-sonner-toaster] {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
+  }
+}

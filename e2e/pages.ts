@@ -52,3 +52,16 @@ export const commentPages = [
     invalidEmail: 'Введите email вида name@example.com.',
   },
 ];
+
+/**
+ * Waits until React has run the effects of the last render, which happen
+ * after paint: a check that the focus did not move is meaningful only then.
+ */
+export async function settled(page: Page) {
+  await page.evaluate(
+    () =>
+      new Promise((resolve) =>
+        requestAnimationFrame(() => requestAnimationFrame(resolve)),
+      ),
+  );
+}
