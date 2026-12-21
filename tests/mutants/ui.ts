@@ -258,6 +258,47 @@ const mutations: Mutation[] = [
     killed: true,
   },
   {
+    name: 'card-not-typed',
+    file: CARD,
+    edits: [['transitionTypes={[OPEN_POST]}', '']],
+    kills: ['view-transitions.spec.ts:21', 'view-transitions.spec.ts:40'],
+    killed: true,
+  },
+  {
+    name: 'title-shared-always',
+    file: CARD,
+    edits: [
+      ["share={{ [OPEN_POST]: 'morph', default: 'none' }}", 'share="morph"'],
+    ],
+    kills: ['view-transitions.spec.ts:63'],
+    killed: true,
+  },
+  {
+    name: 'post-title-shared-always',
+    file: POST,
+    edits: [
+      ["share={{ [OPEN_POST]: 'morph', default: 'none' }}", 'share="morph"'],
+    ],
+    kills: ['view-transitions.spec.ts:63'],
+    killed: true,
+  },
+  {
+    name: 'card-title-animates-always',
+    file: CARD,
+    edits: [['default="none"', '']],
+    kills: ['view-transitions.spec.ts:81'],
+    killed: true,
+  },
+  {
+    name: 'card-title-not-paired',
+    file: CARD,
+    edits: [
+      ['name={postTitleTransition(post.id)}', 'name={`card-title-${post.id}`}'],
+    ],
+    kills: ['view-transitions.spec.ts:21', 'view-transitions.spec.ts:40'],
+    killed: true,
+  },
+  {
     name: 'show-more-never-hidden',
     file: LIST,
     edits: [['{hasMore && (', '{(']],
@@ -325,19 +366,19 @@ const mutations: Mutation[] = [
     name: 'one-attempt',
     file: SERVICE,
     edits: [['const MAX_ATTEMPTS = 3;', 'const MAX_ATTEMPTS = 1;']],
-    kills: ['post.errors.spec.ts:8'],
+    kills: ['post.errors.spec.ts:9'],
   },
   {
     name: 'no-retry',
     file: ERROR,
     edits: [['          retry();\n', '']],
-    kills: ['post.errors.spec.ts:39', 'comments.errors.spec.ts:8'],
+    kills: ['post.errors.spec.ts:40', 'comments.errors.spec.ts:8'],
   },
   {
     name: 'error-page-without-title',
     file: ERROR,
     edits: [["      <title>{t('title')}</title>\n", '']],
-    kills: ['a11y.errors.spec.ts:12', 'post.errors.spec.ts:39'],
+    kills: ['a11y.errors.spec.ts:12', 'post.errors.spec.ts:40'],
   },
 
   // The comment form.
@@ -490,7 +531,7 @@ const mutations: Mutation[] = [
     name: 'retry-without-focus',
     file: ERROR,
     edits: [['          focusNextPageHeading();\n', '']],
-    kills: ['post.errors.spec.ts:39'],
+    kills: ['post.errors.spec.ts:40'],
     killed: true,
   },
   {
@@ -506,7 +547,8 @@ const mutations: Mutation[] = [
     name: 'post-plain-heading',
     file: POST,
     edits: [
-      ['<PageHeading>{post.title}</PageHeading>', '<h1>{post.title}</h1>'],
+      ['<PageHeading>', '<h1>'],
+      ['</PageHeading>', '</h1>'],
     ],
     kills: ['a11y.spec.ts:40'],
     killed: true,
@@ -526,7 +568,7 @@ const mutations: Mutation[] = [
     edits: [
       ["<PageHeading>{t('title')}</PageHeading>", "<h1>{t('title')}</h1>"],
     ],
-    kills: ['post.errors.spec.ts:39'],
+    kills: ['post.errors.spec.ts:40'],
     killed: true,
   },
   {
@@ -567,19 +609,36 @@ const mutations: Mutation[] = [
     name: 'motion-not-reduced',
     file: CSS,
     edits: [['    animation-duration: 0.01ms;\n', '']],
-    kills: ['post.errors.spec.ts:79'],
+    kills: ['post.errors.spec.ts:80'],
     killed: true,
   },
   {
     name: 'animation-loops',
     file: CSS,
     edits: [['    animation-iteration-count: 1;\n', '']],
-    kills: ['post.errors.spec.ts:79'],
+    kills: ['post.errors.spec.ts:80'],
+  },
+  {
+    name: 'view-transitions-not-reduced',
+    file: CSS,
+    edits: [
+      [
+        '  ::view-transition-group(*),\n  ::view-transition-old(*),\n  ::view-transition-new(*),\n',
+        '',
+      ],
+    ],
+    kills: ['view-transitions.spec.ts:95'],
+    killed: true,
   },
   {
     name: 'toasts-not-reduced',
     file: CSS,
-    edits: [['  ::after,\n  html [data-sonner-toaster] {', '  ::after {']],
+    edits: [
+      [
+        '  ::view-transition-new(*),\n  html [data-sonner-toaster] {',
+        '  ::view-transition-new(*) {',
+      ],
+    ],
     kills: ['a11y.errors.spec.ts:56'],
     killed: true,
   },

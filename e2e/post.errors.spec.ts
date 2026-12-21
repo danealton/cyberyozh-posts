@@ -1,6 +1,7 @@
 import { expect } from '@playwright/test';
 import { homePages, settled } from './pages';
 import { test } from './stub';
+import { recordTransitions, transitionCount } from './transitions';
 
 // The server caches posts, so every test needs a post that no other test opens
 // or prefetches: the lists in the `errors` project show the posts up to 48.
@@ -76,11 +77,12 @@ const loadingPosts = [
 for (const [index, { path, showMore }] of homePages.entries()) {
   const { id, loading } = loadingPosts[index];
 
-  test(`[AC-03.7, AC-09.1, AC-09.5] a click on ${path} shows a loading state until the post is ready, without motion when asked`, async ({
+  test(`[AC-03.7, AC-03.8, AC-09.1, AC-09.5] a click on ${path} shows a loading state until the post is ready, without motion when asked`, async ({
     page,
     stub,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await recordTransitions(page);
     await stub.fail(`/posts/${id}`, { delayMs: 2000 });
     await page.goto(path);
     const link = page.getByRole('link', {
@@ -119,5 +121,8 @@ for (const [index, { path, showMore }] of homePages.entries()) {
     await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
     await expect(page).toHaveTitle(`Title of post ${id}`);
     await expect(page.getByRole('status')).toBeHidden();
+    // Neither Show More nor a click on a post that is not ready yet runs a
+    // view transition (AC-03.8).
+    expect(await transitionCount(page)).toBe(0);
   });
 }

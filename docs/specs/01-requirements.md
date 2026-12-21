@@ -67,6 +67,7 @@ The site has three pages: a list of posts, a post and its comments. All data com
 - **[AC-03.5]** When the API keeps failing, an error page with a retry button appears. Once the API has recovered, the button shows the post.
 - **[AC-03.6]** A post that was not prerendered is served from the route cache from the second request on.
 - **[AC-03.7]** After a click on a link to a post that is not ready yet, a loading state appears before the API answers.
+- **[AC-03.8]** After a click on a card whose post page has already been loaded in the background, the title of the card moves into the heading of the post. When the post is not ready and the loading state of AC-03.7 appears first, the page switches without it, as do the language switcher, Back and Forward in the browser and browsers without the View Transitions API. Show More adds the cards without it.
 
 ### [REQ-COMMENTS-04] List of comments
 
