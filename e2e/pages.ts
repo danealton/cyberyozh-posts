@@ -23,3 +23,32 @@ export function cards(page: Page) {
 export function titles(count: number) {
   return Array.from({ length: count }, (_, i) => `Title of post ${i + 1}`);
 }
+
+export const commentPages = [
+  {
+    path: '/post-1-comments',
+    lang: 'en',
+    title: 'Comments on “Title of post 1”',
+    count: (n: number) => `${n} comments`,
+    name: 'Name',
+    email: 'Email',
+    body: 'Comment',
+    send: 'Send',
+    added: 'Comment added',
+    required: 'Fill in this field.',
+    invalidEmail: 'Enter an email like name@example.com.',
+  },
+  {
+    path: '/ru/post-1-comments',
+    lang: 'ru',
+    title: 'Комментарии к посту «Title of post 1»',
+    count: (n: number) => `${n} комментариев`,
+    name: 'Имя',
+    email: 'Email',
+    body: 'Комментарий',
+    send: 'Отправить',
+    added: 'Комментарий добавлен',
+    required: 'Заполните это поле.',
+    invalidEmail: 'Введите email вида name@example.com.',
+  },
+];

@@ -1,31 +1,17 @@
 import type { Metadata } from 'next';
-import { cacheLife } from 'next/cache';
 import Link from 'next/link';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { NotFoundResponse } from '@/components/not-found-page';
 import { buttonVariants } from '@/components/ui/button';
-import { commentsPath, parseLegacyPostRoute, postPath } from '@/domain/routes';
-import { routing } from '@/i18n/routing';
-import { getPost, getPosts } from '@/services/jsonplaceholder';
+import { commentsPath, postPath } from '@/domain/routes';
+import { alternates } from '@/i18n/alternates';
+import { getCachedPost, readPostId } from '../post-data';
 
 type Props = PageProps<'/[locale]/posts/[id]'>;
 
-async function getCachedPost(id: number) {
-  'use cache';
-  cacheLife('api');
-  return getPost(id);
-}
-
 async function findPost(params: Props['params']) {
-  const { locale, id } = await params;
-  // `/posts/01` reaches this page too, and `Number('01')` would open post 1.
-  const route = parseLegacyPostRoute(`/${locale}/posts/${id}`);
-  return route && getCachedPost(route.id);
-}
-
-export async function generateStaticParams() {
-  const { posts } = await getPosts(0);
-  return posts.map(({ id }) => ({ id: String(id) }));
+  const id = await readPostId(params);
+  return id && getCachedPost(id);
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -37,11 +23,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
   return {
     title: post.title,
-    alternates: {
-      languages: Object.fromEntries(
-        routing.locales.map((locale) => [locale, postPath(post.id, locale)]),
-      ),
-    },
+    alternates: alternates((locale) => postPath(post.id, locale)),
   };
 }
 

@@ -8,6 +8,8 @@ export type Comment = {
   body: string;
 };
 
+export const COMMENT_LIMITS = { name: 100, email: 254, body: 1000 };
+
 const text = z
   .string()
   .overwrite((value) => value.replaceAll('\r\n', '\n'))
@@ -15,7 +17,9 @@ const text = z
   .min(1, 'required');
 
 export const commentSchema = z.object({
-  name: text.max(100, 'too_long'),
-  email: text.max(254, 'too_long').pipe(z.email('invalid_email')),
-  body: text.max(1000, 'too_long'),
+  name: text.max(COMMENT_LIMITS.name, 'too_long'),
+  email: text
+    .max(COMMENT_LIMITS.email, 'too_long')
+    .pipe(z.email('invalid_email')),
+  body: text.max(COMMENT_LIMITS.body, 'too_long'),
 });

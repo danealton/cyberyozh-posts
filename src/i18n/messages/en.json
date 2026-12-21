@@ -3,7 +3,20 @@
     "notifications": "Notifications"
   },
   "Comments": {
-    "count": "{count, plural, one {# comment} other {# comments}}"
+    "count": "{count, plural, one {# comment} other {# comments}}",
+    "title": "Comments on “{post}”",
+    "add": "Add a comment",
+    "name": "Name",
+    "email": "Email",
+    "body": "Comment",
+    "submit": "Send",
+    "added": "Comment added",
+    "requestFailed": "The comment was not added. Try again.",
+    "errors": {
+      "required": "Fill in this field.",
+      "too_long": "The text is too long.",
+      "invalid_email": "Enter an email like name@example.com."
+    }
   },
   "Error": {
     "title": "Something went wrong",
@@ -16,7 +29,7 @@
   },
   "Post": {
     "comments": "Comments",
-    "loading": "Loading the post…"
+    "loading": "Loading…"
   },
   "Posts": {
     "title": "Posts",

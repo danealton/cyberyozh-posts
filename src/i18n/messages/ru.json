@@ -3,7 +3,20 @@
     "notifications": "Уведомления"
   },
   "Comments": {
-    "count": "{count, plural, one {# комментарий} few {# комментария} many {# комментариев} other {# комментария}}"
+    "count": "{count, plural, one {# комментарий} few {# комментария} many {# комментариев} other {# комментария}}",
+    "title": "Комментарии к посту «{post}»",
+    "add": "Добавить комментарий",
+    "name": "Имя",
+    "email": "Email",
+    "body": "Комментарий",
+    "submit": "Отправить",
+    "added": "Комментарий добавлен",
+    "requestFailed": "Комментарий не добавлен. Попробуйте ещё раз.",
+    "errors": {
+      "required": "Заполните это поле.",
+      "too_long": "Слишком длинный текст.",
+      "invalid_email": "Введите email вида name@example.com."
+    }
   },
   "Error": {
     "title": "Что-то пошло не так",
@@ -16,7 +29,7 @@
   },
   "Post": {
     "comments": "Комментарии",
-    "loading": "Пост загружается…"
+    "loading": "Загрузка…"
   },
   "Posts": {
     "title": "Посты",

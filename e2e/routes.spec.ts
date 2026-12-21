@@ -8,6 +8,9 @@ const notFoundPages = {
 const missing = [
   ['/post-101', 'en'],
   ['/ru/post-102', 'ru'],
+  ['/post-101-comments', 'en'],
+  ['/ru/post-102-comments', 'ru'],
+  ['/posts/01/comments', 'en'],
   ['/post-abc', 'en'],
   ['/post-01', 'en'],
   ['/post-0', 'en'],
@@ -29,7 +32,7 @@ for (const javaScriptEnabled of [true, false]) {
     test.use({ javaScriptEnabled });
 
     for (const [path, lang] of missing) {
-      test(`[AC-01.4, AC-01.5, AC-03.3, AC-06.2, AC-06.4] ${path} gives status 404 and the not-found page`, async ({
+      test(`[AC-01.4, AC-01.5, AC-03.3, AC-04.2, AC-06.2, AC-06.4] ${path} gives status 404 and the not-found page`, async ({
         page,
       }) => {
         const { title, text } = notFoundPages[lang];

@@ -1,7 +1,12 @@
 import { test as base } from '@playwright/test';
 import { stubUrl } from '../playwright.config';
 
-type Fault = { status?: number; delayMs?: number; times?: number };
+type Fault = {
+  method?: string;
+  status?: number;
+  delayMs?: number;
+  times?: number;
+};
 
 async function control(method: string, path: string, body?: object) {
   const response = await fetch(`${stubUrl}/__stub${path}`, {

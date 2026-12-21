@@ -60,8 +60,8 @@ for (const { path, id, title, text, retry } of [
 }
 
 const loadingPosts = [
-  { id: 30, loading: 'Loading the post…' },
-  { id: 40, loading: 'Пост загружается…' },
+  { id: 30, loading: 'Loading…' },
+  { id: 40, loading: 'Загрузка…' },
 ];
 
 for (const [index, { path, showMore }] of homePages.entries()) {
