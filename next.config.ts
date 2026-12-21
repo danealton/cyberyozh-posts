@@ -2,6 +2,8 @@ import type { NextConfig } from 'next';
 import createNextIntlPlugin from 'next-intl/plugin';
 
 const nextConfig: NextConfig = {
+  // The server of the container; `npm run start` and the e2e tests run it too.
+  output: 'standalone',
   cacheComponents: true,
   // With `true` the first request for a missing post gets status 200, not 404.
   partialPrefetching: false,

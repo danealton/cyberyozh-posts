@@ -6,7 +6,7 @@ Rules for coding agents working in this repository. What the service is and how 
 
 - Install hooks: the command from `README.md`, once after cloning.
 - Fast gate (before a commit): lint, types, unit tests with 100% coverage.
-- Full gate (before a push): the fast gate, secret scan, mutation testing, e2e.
+- Full gate (before a push): the fast gate, secret scan, Dockerfile lint and format (hadolint, dockerfmt), mutation testing, e2e.
 
 ## Workflow
 

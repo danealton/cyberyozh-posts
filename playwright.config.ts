@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test';
 
-// Not 127.0.0.1: with `--hostname 127.0.0.1` Next.js treats the rewrite of
+// Not 127.0.0.1: with the host 127.0.0.1 Next.js treats the rewrite of
 // next-intl as external, and `/` redirects to itself.
 const appUrl = 'http://localhost:3100';
 export const stubUrl = 'http://127.0.0.1:3101';
@@ -28,9 +28,10 @@ export default defineConfig({
         // `rm` a change in the stub would not reach the pages. The server is
         // not reused either: it keeps the cache of the previous run.
         command:
-          'rm -rf .next/cache/fetch-cache && npm run build && npm run start -- --hostname localhost --port 3100',
+          'rm -rf .next/cache/fetch-cache && npm run build && npm run start',
         url: appUrl,
-        env: { API_BASE_URL: stubUrl },
+        // The standalone server takes its address only from the environment.
+        env: { API_BASE_URL: stubUrl, HOSTNAME: 'localhost', PORT: '3100' },
         timeout: 180_000,
       },
     },

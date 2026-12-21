@@ -583,6 +583,15 @@ const mutations: Mutation[] = [
     kills: ['a11y.errors.spec.ts:56'],
     killed: true,
   },
+
+  // The standalone server, as in the container.
+  {
+    name: 'static-not-copied',
+    file: 'package.json',
+    edits: [['"cp -r .next/static .next/standalone/.next/ && node', '"node']],
+    kills: ['list.spec.ts:31'],
+    killed: true,
+  },
 ];
 
 /** Runs Playwright with the JSON reporter and returns its report. */

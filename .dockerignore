@@ -1,0 +1,8 @@
+# Only what the build needs, so local files such as .env never reach it.
+*
+!package.json
+!package-lock.json
+!.npmrc
+!next.config.ts
+!tsconfig.json
+!src
