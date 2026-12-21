@@ -77,7 +77,6 @@ Install the git hooks once after cloning: `npm run hooks`. Every gate first refu
 - The not-found page has no language switcher: it does not know its address. A draft in the comment form is lost when the language changes. The comments page has no loading state.
 - If you leave the list before the last Show More answers and come back, the focus moves to the first new card.
 - e2e tests run only in Chromium; the view transition of long titles is not checked in Safari and Firefox.
-- The announcement that all posts are shown has not been checked with a screen reader.
 - `npm audit` reports three moderate advisories in `minimatch`, a dependency of Stryker, with no fix available. Production dependencies have none (`npm audit --omit=dev`).
 - Two `npm run smoke:docker` runs at the same time remove each other's container: it has a fixed name.
 
