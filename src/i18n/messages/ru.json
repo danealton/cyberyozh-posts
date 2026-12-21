@@ -1,5 +1,7 @@
 {
   "App": {
+    "language": "Язык",
+    "languageName": "Русский",
     "notifications": "Уведомления"
   },
   "Comments": {

@@ -3,6 +3,7 @@ import { cacheLife } from 'next/cache';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { addComment } from '@/actions/comments';
 import { CommentsSection } from '@/components/comments/comments-section';
+import { LocaleSwitcher } from '@/components/locale-switcher';
 import { NotFoundResponse } from '@/components/not-found-page';
 import { commentsPath } from '@/domain/routes';
 import { alternates } from '@/i18n/alternates';
@@ -39,12 +40,15 @@ export default async function CommentsPage({ params }: Props) {
   // The API answers with an empty list for a post that does not exist.
   if (!post) return <NotFoundResponse />;
   return (
-    <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
-      <h1 className="text-2xl font-semibold">{post.title}</h1>
-      <CommentsSection
-        action={addComment.bind(null, post.id)}
-        initialComments={comments}
-      />
-    </main>
+    <>
+      <LocaleSwitcher path={(other) => commentsPath(post.id, other)} />
+      <main className="mx-auto flex w-full max-w-2xl flex-col gap-6 px-4 py-8">
+        <h1 className="text-2xl font-semibold">{post.title}</h1>
+        <CommentsSection
+          action={addComment.bind(null, post.id)}
+          initialComments={comments}
+        />
+      </main>
+    </>
   );
 }

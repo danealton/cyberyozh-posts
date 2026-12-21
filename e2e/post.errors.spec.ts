@@ -79,7 +79,9 @@ for (const [index, { path, showMore }] of homePages.entries()) {
     });
     for (let shown = 12; shown < id; shown += 12) {
       await page.getByRole('button', { name: showMore }).click();
-      await expect(page.getByRole('listitem')).toHaveCount(shown + 12);
+      await expect(page.getByRole('main').getByRole('listitem')).toHaveCount(
+        shown + 12,
+      );
     }
 
     await link.click();

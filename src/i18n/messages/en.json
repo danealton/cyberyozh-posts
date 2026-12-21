@@ -1,5 +1,7 @@
 {
   "App": {
+    "language": "Language",
+    "languageName": "English",
     "notifications": "Notifications"
   },
   "Comments": {

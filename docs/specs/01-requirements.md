@@ -92,7 +92,7 @@ The site has three pages: a list of posts, a post and its comments. All data com
 - **[AC-06.3]** The number of comments follows Russian plural rules: 1 комментарий, 2 комментария, 5 комментариев, 11 комментариев, 21 комментарий.
 - **[AC-06.4]** `<html lang>` matches the language of the page.
 - **[AC-06.5]** Each post page and each comments page links to its `en` and `ru` versions with `hreflang`.
-- **[AC-06.6]** The language switcher opens the same page in the other language.
+- **[AC-06.6]** The list, the post page and the comments page have a language switcher. It opens the same page in the other language. The not-found page has none: it does not know its address.
 
 ### [REQ-API-07] API client
 
