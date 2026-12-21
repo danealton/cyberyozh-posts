@@ -6,6 +6,8 @@ Posts and comments from [JSONPlaceholder](https://jsonplaceholder.typicode.com/)
 
 **Routing.** The App Router cannot express `/post-{id}`: a folder is a dynamic segment only when its whole name is in brackets, so `post-[id]` is a static folder. The pages live at `posts/[id]` and `posts/[id]/comments`, and the public addresses are rewritten to them. Rewrites in `next.config.ts` could map these paths and would solve this alone; `src/proxy.ts` is there because of the second language: next-intl needs it, and the post rewrite runs after its middleware. Details are under [Decisions](#decisions).
 
+**Live demo:** <https://cyberyozh-posts.vercel.app>, deployed on Vercel from a commit that passed CI. The notes below on headers, the server address and the container are about self-hosting; on Vercel the cache state is in `x-vercel-cache`, and `x-nextjs-cache` is not sent.
+
 ## Quick start
 
 Node 24 (`.nvmrc`).
