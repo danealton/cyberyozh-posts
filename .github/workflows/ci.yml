@@ -1,0 +1,109 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request: {}
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# A newer push to a pull request cancels the older run; every commit of
+# `main` keeps its own run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The secret scan reads the whole history.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install hadolint, dockerfmt, actionlint and gitleaks
+        # Pinned versions. A file runs only if its SHA-256 matches the digest
+        # that GitHub shows for the release asset.
+        env:
+          HADOLINT: 2.17.0
+          DOCKERFMT: 1.0.0
+          ACTIONLINT: 1.7.12
+          GITLEAKS: 8.30.1
+        run: |
+          bin="$RUNNER_TEMP/bin"
+          mkdir -p "$bin"
+          cd "$RUNNER_TEMP"
+          curl -fsSLo hadolint "https://github.com/hadolint/hadolint/releases/download/v$HADOLINT/hadolint-linux-x86_64"
+          curl -fsSLo dockerfmt.tar.gz "https://github.com/reteps/dockerfmt/releases/download/v$DOCKERFMT/dockerfmt-v$DOCKERFMT-linux-amd64.tar.gz"
+          curl -fsSLo actionlint.tar.gz "https://github.com/rhysd/actionlint/releases/download/v$ACTIONLINT/actionlint_${ACTIONLINT}_linux_amd64.tar.gz"
+          curl -fsSLo gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS/gitleaks_${GITLEAKS}_linux_x64.tar.gz"
+          sha256sum --check --strict <<'SUMS'
+          f6b18723466c74b16396a3d9a7018a7822592978a7246ddb6f4e2de1357706b3  hadolint
+          da0cd8bbb3f1b6cdbe0bc16d4e762ffb2351a69eb259d84a7ddc35bcf156e1f7  dockerfmt.tar.gz
+          8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  actionlint.tar.gz
+          551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz
+          SUMS
+          install -m 755 hadolint "$bin/"
+          tar -xzf dockerfmt.tar.gz -C "$bin" dockerfmt
+          tar -xzf actionlint.tar.gz -C "$bin" actionlint
+          tar -xzf gitleaks.tar.gz -C "$bin" gitleaks
+          echo "$bin" >> "$GITHUB_PATH"
+      - run: npm ci
+      - run: npm run check
+      - run: npm run secrets
+      - run: npm run lint:docker
+      - run: npm run lint:actions
+      - run: npm run mutants
+      # Last and regardless of the gate: a new advisory fails the job without
+      # hiding the results of the gate, and a failed gate still shows it.
+      - if: ${{ !cancelled() }}
+        run: npm audit --omit=dev
+      - if: ${{ !cancelled() }}
+        run: npm audit signatures
+
+  e2e:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      # `--no`: only the Playwright of the lockfile, never a download.
+      - run: npm exec --no -- playwright install --with-deps chromium
+      # Against the stub: no live API.
+      - run: npm run e2e
+      - name: Upload the traces of the failed tests
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-traces
+          path: test-results/
+
+  docker:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      # The checks of BuildKit need a Docker daemon, so they run only here.
+      - run: docker build --check .
+      # Against the live API. The service retries transient failures; when
+      # JSONPlaceholder is down, rerun the job.
+      - run: npm run smoke:docker

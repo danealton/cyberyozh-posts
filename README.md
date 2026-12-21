@@ -1,5 +1,7 @@
 # CyberYozh Posts
 
+[![CI](https://github.com/danealton/cyberyozh-posts/actions/workflows/ci.yml/badge.svg)](https://github.com/danealton/cyberyozh-posts/actions/workflows/ci.yml)
+
 Posts and comments from JSONPlaceholder on Next.js 16. The text of each section is written before submission.
 
 ## Quick start
@@ -10,6 +12,7 @@ Runtime version, install and run commands.
 
 Gate commands: what runs before a commit, before a push and in CI.
 
+- CI (`.github/workflows/ci.yml`) runs three jobs on every push to `main` and every pull request: the full gate without e2e, plus the dependency audit; e2e against the stub, with a trace of each failed test as an artifact; the Docker build checks and `npm run smoke:docker` against the live API.
 - `npm run mutants:ui` mutates the code that only the e2e tests check and expects a named scenario to fail for each mutation; the list and the rules are in `tests/mutants/ui.ts`.
 
 ## Specification

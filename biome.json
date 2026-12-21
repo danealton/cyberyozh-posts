@@ -22,7 +22,14 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended"
+      "preset": "recommended",
+      "nursery": {
+        "noDuplicateMapKeys": "error",
+        "noYamlBooleanKeys": "error",
+        "noYamlEmptyMapKeys": "error",
+        "noYamlEmptyMapValues": "error",
+        "noYamlEmptySequenceEntries": "error"
+      }
     },
     "domains": {
       "next": "recommended",

@@ -21,8 +21,9 @@
     "clean-tree": "if git status --porcelain | grep '^.[^ ]'; then echo 'Unstaged or untracked changes: stage them or remove them' >&2; exit 1; fi",
     "gate:red": "npm run clean-tree && npm run lint && npm run types",
     "gate:green": "npm run clean-tree && npm run check",
-    "gate:push": "npm run clean-tree && npm run check && npm run secrets && npm run lint:docker && npm run mutants && npm run e2e",
+    "gate:push": "npm run clean-tree && npm run check && npm run secrets && npm run lint:docker && npm run lint:actions && npm run mutants && npm run e2e",
     "hooks": "printf '#!/bin/sh\\n# A TDD red commit (trailer TDD-Phase: red) skips tests; every other commit runs them.\\nif git interpret-trailers --parse \"$1\" | grep -qix \"TDD-Phase: red\"; then exec npm run gate:red; fi\\nexec npm run gate:green\\n' > .git/hooks/commit-msg && printf '#!/bin/sh\\nexec npm run gate:push\\n' > .git/hooks/pre-push && chmod +x .git/hooks/commit-msg .git/hooks/pre-push",
+    "lint:actions": "command -v actionlint >/dev/null || { echo 'actionlint is required: https://github.com/rhysd/actionlint' >&2; exit 1; }; actionlint",
     "lint:docker": "command -v hadolint >/dev/null || { echo 'hadolint is required: https://github.com/hadolint/hadolint' >&2; exit 1; }; command -v dockerfmt >/dev/null || { echo 'dockerfmt is required: https://github.com/reteps/dockerfmt' >&2; exit 1; }; hadolint Dockerfile && dockerfmt --check Dockerfile",
     "secrets": "command -v gitleaks >/dev/null || { echo 'gitleaks is required: https://github.com/gitleaks/gitleaks' >&2; exit 1; }; gitleaks git --no-banner ."
   },

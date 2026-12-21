@@ -7,9 +7,14 @@ export const stubUrl = 'http://127.0.0.1:3101';
 
 export default defineConfig({
   testDir: 'e2e',
-  reporter: 'list',
+  // On CI: annotations on the failed lines and a trace of each failed test.
+  // Locally a trace would slow every run down.
+  reporter: process.env.CI ? [['list'], ['github']] : 'list',
   fullyParallel: true,
-  use: { baseURL: appUrl },
+  use: {
+    baseURL: appUrl,
+    trace: process.env.CI ? 'retain-on-failure' : 'off',
+  },
   // A common server is ready before the servers of the projects start, and
   // the build needs the stub.
   webServer: {

@@ -1,0 +1,8 @@
+version: 2
+updates:
+  # The actions are pinned to a commit, and Dependabot raises no alerts for
+  # such actions: its pull requests bring the new versions instead.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
