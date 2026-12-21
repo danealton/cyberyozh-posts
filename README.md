@@ -10,6 +10,8 @@ Runtime version, install and run commands.
 
 Gate commands: what runs before a commit, before a push and in CI.
 
+- `npm run mutants:ui` mutates the code that only the e2e tests check and expects a named scenario to fail for each mutation; the list and the rules are in `tests/mutants/ui.ts`.
+
 ## Specification
 
 Links to `docs/specs/`: requirements, contracts, layer boundaries.

@@ -43,6 +43,7 @@ next-env.d.ts
 # quality tools
 /reports
 /.stryker-tmp
+/.mutants
 /test-results
 /playwright-report
 

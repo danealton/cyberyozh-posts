@@ -103,8 +103,16 @@ for (const [index, { path, showMore }] of homePages.entries()) {
     const pulse = await page
       .locator('[data-slot="skeleton"]')
       .first()
-      .evaluate((node) => getComputedStyle(node).animationDuration);
-    expect(Number.parseFloat(pulse)).toBeLessThan(0.001);
+      .evaluate((node) => {
+        const style = getComputedStyle(node);
+        return {
+          duration: style.animationDuration,
+          count: style.animationIterationCount,
+        };
+      });
+    expect(Number.parseFloat(pulse.duration)).toBeLessThan(0.001);
+    // Otherwise an endless animation repeats every 0.01 ms.
+    expect(pulse.count).toBe('1');
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       `Title of post ${id}`,
     );
